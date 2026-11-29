@@ -27,6 +27,8 @@ The cover art below identifies the films and series reviewed in Adeeb’s Vault.
 
 `black-rose-open.jpg` is an original image generated for the About page (November 2026), guided by Adeeb’s supplied black-rose references. It is a render rather than a photograph of a real flower. The About page animates this one frame with CSS; there is no second flower behind it.
 
+`petal-a.webp` and `petal-b.webp` are original renders of single chrome rose petals, generated for the same page so the drifting petals share the flower’s material. Their black background was keyed out (flood fill from the frame edges); the images are otherwise unedited.
+
 
 ## Films added October 2026
 
