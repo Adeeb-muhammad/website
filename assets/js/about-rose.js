@@ -3,7 +3,9 @@
 
    The flower, its light bloom, its sheen and the petals of light are CSS. The
    dust is a small 2D canvas: a few dozen soft motes orbiting the rose, drawn
-   additively with short trails, nudged aside by the pointer. No WebGL, no
+   additively with short trails. The pointer opens a slow vortex in that dust:
+   motes near it curl around the cursor and are swept outward, and the whole
+   field turns a little quicker while the pointer is in the scene. No WebGL, no
    libraries, and it sleeps whenever the stage is off screen or the tab is
    hidden. */
 
@@ -17,7 +19,7 @@ if (scene) {
 
   /* ---- pointer --------------------------------------------------------- */
 
-  const state = { tiltX: 0, tiltY: 0, targetX: 0, targetY: 0 };
+  const state = { tiltX: 0, tiltY: 0, targetX: 0, targetY: 0, swirl: 0, swirlTarget: 0 };
   const pointer = { x: -1e4, y: -1e4 };
   const parallax = { x: 0, y: 0 };
 
@@ -35,6 +37,8 @@ if (scene) {
     parallax.y += (state.tiltY * -30 - parallax.y) * 0.05;
     scene.style.setProperty('--px', parallax.x.toFixed(1) + 'px');
     scene.style.setProperty('--py', parallax.y.toFixed(1) + 'px');
+    // The near petals swing a couple of degrees with the pointer as well.
+    scene.style.setProperty('--pr', (state.tiltX * 2.6).toFixed(2) + 'deg');
   };
 
   if (stage) {
@@ -45,15 +49,21 @@ if (scene) {
       if (reduced.matches) return;
       state.targetX = Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5));
       state.targetY = Math.max(-0.5, Math.min(0.5, (event.clientY - rect.top) / rect.height - 0.5));
+      state.swirlTarget = 1;
     });
     stage.addEventListener('pointerleave', () => {
       state.targetX = 0;
       state.targetY = 0;
+      state.swirlTarget = 0;
       pointer.x = pointer.y = -1e4;
     });
   }
 
-  reduced.addEventListener?.('change', () => { state.targetX = 0; state.targetY = 0; });
+  reduced.addEventListener?.('change', () => {
+    state.targetX = 0;
+    state.targetY = 0;
+    state.swirlTarget = 0;
+  });
 
   /* ---- dust ------------------------------------------------------------ */
 
@@ -94,8 +104,8 @@ if (scene) {
         wobbleSpeed: 0.25 + Math.random() * 0.55,
         size: hero ? 8 + Math.random() * 5 : 1.4 + Math.random() * 6.4,
         alpha: hero ? 0.5 : 0.16 + Math.random() * 0.55,
-        pushX: 0,
-        pushY: 0
+        vx: 0,
+        vy: 0
       });
     }
   };
@@ -127,6 +137,13 @@ if (scene) {
     const unit = Math.min(width, height) * 0.62;
     const sway = Math.sin(time * 0.14) * 0.06;
 
+    // How strongly the vortex is open: eased, so entering and leaving the
+    // stage does not snap the field.
+    state.swirl += (state.swirlTarget - state.swirl) * Math.min(1, dt * 2.4);
+    const swirl = state.swirl;
+    const damp = Math.exp(-6.3 * dt);
+    const vortex = Math.min(260, Math.min(width, height) * 0.42);
+
     // Fade the previous frame instead of clearing, so each mote keeps a trail.
     context.globalCompositeOperation = 'destination-out';
     context.fillStyle = 'rgba(0,0,0,0.1)';
@@ -135,29 +152,35 @@ if (scene) {
     context.globalCompositeOperation = 'lighter';
 
     for (const mote of motes) {
-      mote.angle += mote.speed * dt;
+      // With the vortex open the whole field turns faster, as if the air moved.
+      mote.angle += mote.speed * (1 + swirl * 0.85) * dt;
       mote.wobble += mote.wobbleSpeed * dt;
 
       const radius = mote.radius + Math.sin(mote.wobble) * 0.035;
       const x = cx + Math.cos(mote.angle + sway) * radius * unit;
       const y = cy + Math.sin(mote.angle * 0.94 + sway) * radius * unit * 0.66;
 
-      // The pointer pushes nearby motes away, then they settle back.
+      // The pointer opens a vortex: nearby motes curl around it and are swept
+      // out of the way, then drift back into their orbit.
       const dx = x - pointer.x;
       const dy = y - pointer.y;
       const distance = Math.hypot(dx, dy);
-      if (distance < 150 && distance > 0.001) {
-        const force = (1 - distance / 150) * 26;
-        mote.pushX += (dx / distance) * force * dt;
-        mote.pushY += (dy / distance) * force * dt;
+      let heat = 0;
+      if (distance < vortex && distance > 0.001) {
+        heat = 1 - distance / vortex;
+        const force = heat * heat * 1100;
+        const nx = dx / distance;
+        const ny = dy / distance;
+        mote.vx += (-ny + nx * 0.32) * force * dt;
+        mote.vy += (nx + ny * 0.32) * force * dt;
       }
-      mote.pushX *= 0.9;
-      mote.pushY *= 0.9;
+      mote.vx *= damp;
+      mote.vy *= damp;
 
-      const px = x + mote.pushX;
-      const py = y + mote.pushY;
+      const px = x + mote.vx;
+      const py = y + mote.vy;
       const flicker = 0.72 + Math.sin(mote.wobble * 1.7) * 0.28;
-      const alpha = mote.alpha * flicker * (0.5 + radius * 0.8);
+      const alpha = mote.alpha * flicker * (0.5 + radius * 0.8 + heat * 0.45);
 
       // A short streak behind each mote, so the field reads as motion.
       if (mote.prevX !== undefined) {
