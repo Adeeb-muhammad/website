@@ -95,6 +95,7 @@
   position:absolute;
   inset:0;
   pointer-events:none;
+  transform-origin:56% 48%;
 }
 .rose-scene__petals--back{
   z-index:2;
@@ -102,7 +103,7 @@
 }
 .rose-scene__petals--front{
   z-index:4;
-  transform:translate3d(calc(var(--px,0px) * 1.35),calc(var(--py,0px) * 1.35),0);
+  transform:translate3d(calc(var(--px,0px) * 1.35),calc(var(--py,0px) * 1.35),0) rotate(var(--pr,0deg));
 }
 /* real chrome petals, rendered to match the rose, drifting through the scene */
 .rose-scene__petals i{
@@ -125,12 +126,13 @@
 .rose-scene__petals--front i{--petal:url("../images/petal-b.webp")}
 /* slow orbits behind the metal */
 .rose-scene__petals--back i:nth-child(1){--w:30vmin;--o:.7;animation-name:petal-a;animation-duration:34s;animation-delay:-4s}
-.rose-scene__petals--back i:nth-child(2){--w:19vmin;--o:.58;animation-name:petal-b;animation-duration:27s;animation-delay:-13s}
-.rose-scene__petals--back i:nth-child(3){--w:40vmin;--o:.38;animation-name:petal-c;animation-duration:43s;animation-delay:-22s}
-.rose-scene__petals--back i:nth-child(4){--w:13vmin;--o:.75;animation-name:petal-a;animation-duration:22s;animation-delay:-9s}
-/* and two falling in front of it, close to the lens */
-.rose-scene__petals--front i:nth-child(1){--w:25vmin;--o:.92;animation-name:petal-fall;animation-duration:28s;animation-delay:-7s}
-.rose-scene__petals--front i:nth-child(2){--w:15vmin;--o:1;animation-name:petal-fall;animation-duration:35s;animation-delay:-19s}
+.rose-scene__petals--back i:nth-child(2){--w:21vmin;--o:.6;--petal:url("../images/petal-c.webp");scale:-1 1;animation-name:petal-b;animation-duration:27s;animation-delay:-13s}
+.rose-scene__petals--back i:nth-child(3){--w:40vmin;--o:.34;--petal:url("../images/petal-d.webp");scale:-1 1;animation-name:petal-d;animation-duration:43s;animation-delay:-22s}
+.rose-scene__petals--back i:nth-child(4){--w:13vmin;--o:.72;--petal:url("../images/petal-b.webp");animation-name:petal-a;animation-duration:22s;animation-delay:-9s}
+/* and two falling in front of it: a big soft one past the right edge and a
+   small crisp one past the left, so neither sits on the flower's heart */
+.rose-scene__petals--front i:nth-child(1){--w:24vmin;--o:.46;animation-name:petal-fall;animation-duration:28s;animation-delay:-7s}
+.rose-scene__petals--front i:nth-child(2){--w:16vmin;--o:.95;--petal:url("../images/petal-c.webp");scale:-1 1;animation-name:petal-fall-b;animation-duration:35s;animation-delay:-19s}
 
 @keyframes petal-a{
   0%{transform:translate3d(-28vmin,6vmin,0) rotate(-24deg) scale(1)}
@@ -152,11 +154,24 @@
   70%{transform:translate3d(12vmin,-17vmin,0) rotate(-20deg) scale(1.14)}
   100%{transform:translate3d(5vmin,15vmin,0) rotate(-8deg) scale(1.04)}
 }
+@keyframes petal-d{
+  0%{transform:translate3d(-16vmin,12vmin,0) rotate(26deg) scale(.9)}
+  30%{transform:translate3d(7vmin,-13vmin,0) rotate(-14deg) scale(1.18)}
+  65%{transform:translate3d(21vmin,9vmin,0) rotate(-42deg) scale(.94)}
+  100%{transform:translate3d(-16vmin,12vmin,0) rotate(26deg) scale(.9)}
+}
 @keyframes petal-fall{
-  0%{transform:translate3d(-18vmin,-56vmin,0) rotate(-48deg) scale(.86);opacity:0}
+  0%{transform:translate3d(30vmin,-58vmin,0) rotate(-38deg) scale(.84);opacity:0}
   12%{opacity:var(--o,.3)}
-  74%{opacity:calc(var(--o,.3) * .9)}
-  100%{transform:translate3d(22vmin,48vmin,0) rotate(86deg) scale(1.06);opacity:0}
+  52%{transform:translate3d(48vmin,-3vmin,0) rotate(16deg) scale(1.05);opacity:calc(var(--o,.3) * .9)}
+  100%{transform:translate3d(37vmin,52vmin,0) rotate(72deg) scale(1);opacity:0}
+}
+/* a second fall, swung the other way and down the far side of the stage */
+@keyframes petal-fall-b{
+  0%{transform:translate3d(-24vmin,-54vmin,0) rotate(56deg) scale(.8);opacity:0}
+  14%{opacity:var(--o,.3)}
+  52%{transform:translate3d(-40vmin,-1vmin,0) rotate(-14deg) scale(1.06);opacity:calc(var(--o,.3) * .95)}
+  100%{transform:translate3d(-29vmin,48vmin,0) rotate(-66deg) scale(.9);opacity:0}
 }
 
 /* ---- the flower --------------------------------------------------------- */
