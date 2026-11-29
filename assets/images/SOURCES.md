@@ -23,6 +23,8 @@ The cover art below identifies the films and series reviewed in Adeeb’s Vault.
 - `leo-poster.webp` — [source page](https://en.wikipedia.org/wiki/Leo_(2023_Indian_film))
 - `interstellar-poster.webp` — [source page](https://en.wikipedia.org/wiki/Interstellar_(film))
 
+`project-phantom-mark.webp` is the Project Phantom logo mark, taken from the project’s own site (`projectphantom.space/assets/nav.png`) and stamped into the Project Phantom diagram on the About/projects section. The mark belongs to Project Phantom; the only change made here was turning its cut-out bars white and trimming the transparent margin so it reads on the dark card.
+
 `chrome-hero.webp` comes from the original supplied website design. `social-card.png` is an original typographic graphic.
 
 `black-rose-open.jpg` is an original image generated for the About page (November 2026), guided by Adeeb’s supplied black-rose references. It is a render rather than a photograph of a real flower. The About page animates this one frame with CSS; there is no second flower behind it.
