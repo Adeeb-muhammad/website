@@ -118,7 +118,8 @@ if (scene) {
   const linkBuckets = Array.from({ length: 5 }, () => []);
   let width = 0;
   let height = 0;
-  let unit = 0;
+  let unitX = 0;
+  let unitY = 0;
   let cx = 0;
   let cy = 0;
   let visible = false;
@@ -132,7 +133,9 @@ if (scene) {
     links.length = 0;
 
     // A Fibonacci shell: evenly spread points, then a breath of jitter.
-    const count = width < 700 ? 108 : 188;
+    // Density follows the stage, so a wide screen gets a full field of motes
+    // instead of the same small ball of them spread thin.
+    const count = Math.max(140, Math.min(360, Math.round((width * height) / 2600)));
     const golden = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < count; i++) {
       const y = 1 - (i / (count - 1)) * 2;
@@ -159,13 +162,12 @@ if (scene) {
       });
     }
 
-    // Each point remembers its two closest neighbours on the shell. The links
-    // are what make the swarm read as a surface instead of loose dust.
+    // Each point remembers its three closest neighbours on the shell. The
+    // links are what make the swarm read as a web instead of loose dust, and
+    // the third one keeps it joined up now that the field covers the stage.
     for (let i = 0; i < count; i++) {
-      let best = Infinity;
-      let second = Infinity;
-      let near = -1;
-      let next = -1;
+      const best = [Infinity, Infinity, Infinity];
+      const near = [-1, -1, -1];
       const a = nodes[i];
       for (let j = 0; j < count; j++) {
         if (j === i) continue;
@@ -174,18 +176,19 @@ if (scene) {
         const dy = a.y - b.y;
         const dz = a.z - b.z;
         const d = dx * dx + dy * dy + dz * dz;
-        if (d < best) {
-          second = best;
-          next = near;
-          best = d;
-          near = j;
-        } else if (d < second) {
-          second = d;
-          next = j;
+        for (let k = 0; k < 3; k++) {
+          if (d < best[k]) {
+            for (let m = 2; m > k; m--) {
+              best[m] = best[m - 1];
+              near[m] = near[m - 1];
+            }
+            best[k] = d;
+            near[k] = j;
+            break;
+          }
         }
       }
-      if (near > i) links.push([i, near]);
-      if (next > i) links.push([i, next]);
+      for (const j of near) if (j > i) links.push([i, j]);
     }
   };
 
@@ -199,10 +202,13 @@ if (scene) {
     canvas.height = Math.round(height * dpr);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.clearRect(0, 0, width, height);
-    // The shell sits where the flower does, a little wider than its petals.
-    cx = width * 0.56;
-    cy = height * 0.46;
-    unit = Math.min(width, height) * 0.48;
+    // The shell is stretched across the whole stage rather than fitted inside
+    // it, so the swarm reaches every edge like the Mercury page's does instead
+    // of hanging in a sphere in the middle of the frame.
+    cx = width * 0.5;
+    cy = height * 0.48;
+    unitX = width * 0.6;
+    unitY = height * 0.6;
     seed();
   };
 
@@ -248,8 +254,8 @@ if (scene) {
       const z2 = y1 * sinX + z1 * cosX;
       const depth = CAM / (CAM - z2);
       node.depth = depth;
-      node.sx = cx + x1 * unit * depth + node.ox;
-      node.sy = cy + y1 * unit * depth + node.oy;
+      node.sx = cx + x1 * unitX * depth + node.ox;
+      node.sy = cy + y1 * unitY * depth + node.oy;
 
       // The pointer pushes the shell open, and it springs back into place.
       const dx = node.sx - pointer.x;
