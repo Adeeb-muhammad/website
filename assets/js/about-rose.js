@@ -1,11 +1,15 @@
-/* About page: a chrome rose that turns with the pointer, with dust drifting
-   around the flower.
+/* About page: a chrome rose that turns with the pointer, wrapped in a
+   constellation of light.
 
-   The flower, its light bloom, its sheen and the petals of light are CSS. The
-   dust is a small 2D canvas: a few dozen soft motes orbiting the rose, drawn
-   additively with short trails. The pointer opens a slow vortex in that dust:
-   motes near it curl around the cursor and are swept outward, and the whole
-   field turns a little quicker while the pointer is in the scene. No WebGL, no
+   The flower, its bloom, its sheen and the petals of light are CSS. The swarm
+   is a small 2D canvas drawing a shell of points in three dimensions: a sphere
+   of motes, each joined to its two nearest neighbours, turning slowly and
+   painted additively so the links glow like a swarm seen from inside. The
+   pointer pushes the shell open where it passes and sets it spinning a little
+   faster, and a breath of film grain keeps the black from banding.
+
+   It is the background from the Mercury page of projectphantom.space (a
+   Three.js point sphere with bloom and grain), rebuilt in 2D: no WebGL, no
    libraries, and it sleeps whenever the stage is off screen or the tab is
    hidden. */
 
@@ -65,48 +69,126 @@ if (scene) {
     state.swirlTarget = 0;
   });
 
-  /* ---- dust ------------------------------------------------------------ */
+  /* ---- the shell ------------------------------------------------------- */
 
   const context = canvas?.getContext('2d', { alpha: true });
 
   // A soft round mote, drawn once and stamped many times.
   const sprite = (() => {
-    const size = 48;
+    const size = 64;
     const off = document.createElement('canvas');
     off.width = off.height = size;
     const ctx = off.getContext('2d');
     const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.35, 'rgba(226,228,255,.55)');
-    g.addColorStop(1, 'rgba(150,140,220,0)');
+    g.addColorStop(0, 'rgba(255,255,255,.95)');
+    g.addColorStop(0.2, 'rgba(226,232,255,.52)');
+    g.addColorStop(0.52, 'rgba(150,158,206,.13)');
+    g.addColorStop(1, 'rgba(120,126,180,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
     return off;
   })();
 
-  const motes = [];
+  // Three tiles of faint noise, cycled so the grain never sits still.
+  const grainTiles = (() => {
+    const size = 96;
+    const tiles = [];
+    for (let t = 0; t < 3; t++) {
+      const off = document.createElement('canvas');
+      off.width = off.height = size;
+      const ctx = off.getContext('2d');
+      const image = ctx.createImageData(size, size);
+      for (let i = 0; i < image.data.length; i += 4) {
+        const n = Math.random();
+        image.data[i] = 232;
+        image.data[i + 1] = 236;
+        image.data[i + 2] = 255;
+        image.data[i + 3] = n * n * n * 30;
+      }
+      ctx.putImageData(image, 0, 0);
+      tiles.push(off);
+    }
+    return tiles;
+  })();
+
+  const patterns = context ? grainTiles.map(tile => context.createPattern(tile, 'repeat')) : [];
+
+  const nodes = [];
+  const links = [];
+  const linkBuckets = Array.from({ length: 5 }, () => []);
   let width = 0;
   let height = 0;
+  let unitX = 0;
+  let unitY = 0;
+  let cx = 0;
+  let cy = 0;
   let visible = false;
   let running = false;
   let last = 0;
+  let spin = 0;
+  let lean = 0;
 
   const seed = () => {
-    motes.length = 0;
-    const count = Math.max(34, Math.min(150, Math.round((width * height) / 6500)));
+    nodes.length = 0;
+    links.length = 0;
+
+    // A Fibonacci shell: evenly spread points, then a breath of jitter.
+    // Density follows the stage, so a wide screen gets a full field of motes
+    // instead of the same small ball of them spread thin.
+    const count = Math.max(140, Math.min(360, Math.round((width * height) / 2600)));
+    const golden = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < count; i++) {
-      const hero = i % 24 === 0;
-      motes.push({
-        angle: Math.random() * Math.PI * 2,
-        radius: 0.12 + Math.random() * 0.68,
-        speed: (0.035 + Math.random() * 0.12) * (Math.random() < 0.35 ? -1 : 1),
-        wobble: Math.random() * Math.PI * 2,
-        wobbleSpeed: 0.25 + Math.random() * 0.55,
-        size: hero ? 8 + Math.random() * 5 : 1.4 + Math.random() * 6.4,
-        alpha: hero ? 0.5 : 0.16 + Math.random() * 0.55,
+      const y = 1 - (i / (count - 1)) * 2;
+      const ring = Math.sqrt(Math.max(0, 1 - y * y));
+      const angle = golden * i;
+      const jitter = 0.93 + Math.random() * 0.14;
+      nodes.push({
+        x: Math.cos(angle) * ring * jitter,
+        y: y * jitter,
+        z: Math.sin(angle) * ring * jitter,
+        size: 1.2 + Math.random() * 1.7,
+        alpha: 0.5 + Math.random() * 0.5,
+        // A few carry a wider halo, the way bloom catches the nearest motes.
+        hero: Math.random() < 0.14,
+        phase: Math.random() * Math.PI * 2,
+        ox: 0,
+        oy: 0,
         vx: 0,
-        vy: 0
+        vy: 0,
+        sx: 0,
+        sy: 0,
+        depth: 1,
+        heat: 0
       });
+    }
+
+    // Each point remembers its three closest neighbours on the shell. The
+    // links are what make the swarm read as a web instead of loose dust, and
+    // the third one keeps it joined up now that the field covers the stage.
+    for (let i = 0; i < count; i++) {
+      const best = [Infinity, Infinity, Infinity];
+      const near = [-1, -1, -1];
+      const a = nodes[i];
+      for (let j = 0; j < count; j++) {
+        if (j === i) continue;
+        const b = nodes[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dz = a.z - b.z;
+        const d = dx * dx + dy * dy + dz * dz;
+        for (let k = 0; k < 3; k++) {
+          if (d < best[k]) {
+            for (let m = 2; m > k; m--) {
+              best[m] = best[m - 1];
+              near[m] = near[m - 1];
+            }
+            best[k] = d;
+            near[k] = j;
+            break;
+          }
+        }
+      }
+      for (const j of near) if (j > i) links.push([i, j]);
     }
   };
 
@@ -120,8 +202,21 @@ if (scene) {
     canvas.height = Math.round(height * dpr);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.clearRect(0, 0, width, height);
+    // The shell is stretched across the whole stage rather than fitted inside
+    // it, so the swarm reaches every edge like the Mercury page's does instead
+    // of hanging in a sphere in the middle of the frame.
+    cx = width * 0.5;
+    cy = height * 0.48;
+    unitX = width * 0.6;
+    unitY = height * 0.6;
     seed();
   };
+
+  // Camera distance in sphere radii: the same shallow perspective the Mercury
+  // page uses, so the far side of the shell is a little smaller than the near.
+  const CAM = 3.15;
+  const D_FAR = CAM / (CAM + 1);   // depth of the point furthest back
+  const D_NEAR = CAM / (CAM - 1);  // depth of the point closest to the viewer
 
   const frame = now => {
     if (!running) return;
@@ -132,75 +227,122 @@ if (scene) {
     last = now;
     const time = now / 1000;
 
-    const cx = width * 0.56;
-    const cy = height * 0.46;
-    const unit = Math.min(width, height) * 0.62;
-    const sway = Math.sin(time * 0.14) * 0.06;
-
-    // How strongly the vortex is open: eased, so entering and leaving the
-    // stage does not snap the field.
+    // How hard the pointer is fingering the swarm: eased, so entering and
+    // leaving the stage does not snap the shell.
     state.swirl += (state.swirlTarget - state.swirl) * Math.min(1, dt * 2.4);
     const swirl = state.swirl;
-    const damp = Math.exp(-6.3 * dt);
-    const vortex = Math.min(260, Math.min(width, height) * 0.42);
 
-    // Fade the previous frame instead of clearing, so each mote keeps a trail.
-    context.globalCompositeOperation = 'destination-out';
-    context.fillStyle = 'rgba(0,0,0,0.1)';
-    context.fillRect(0, 0, width, height);
+    // It turns on its own, leans toward the pointer, and speeds up under it.
+    spin += (0.19 + swirl * 0.55) * dt;
+    lean += (state.tiltY * 0.6 - lean) * Math.min(1, dt * 2.6);
+
+    const cosY = Math.cos(spin);
+    const sinY = Math.sin(spin);
+    const cosX = Math.cos(lean);
+    const sinX = Math.sin(lean);
+
+    context.clearRect(0, 0, width, height);
+
+    const reach = Math.min(width, height) * 0.4;
+    const spring = 7;
+
+    for (const node of nodes) {
+      // Rotate around Y, then tilt around X, then project.
+      const x1 = node.x * cosY + node.z * sinY;
+      const z1 = node.z * cosY - node.x * sinY;
+      const y1 = node.y * cosX - z1 * sinX;
+      const z2 = y1 * sinX + z1 * cosX;
+      const depth = CAM / (CAM - z2);
+      node.depth = depth;
+      node.sx = cx + x1 * unitX * depth + node.ox;
+      node.sy = cy + y1 * unitY * depth + node.oy;
+
+      // The pointer pushes the shell open, and it springs back into place.
+      const dx = node.sx - pointer.x;
+      const dy = node.sy - pointer.y;
+      const d = Math.hypot(dx, dy);
+      let heat = 0;
+      if (d < reach && d > 0.001) {
+        heat = 1 - d / reach;
+        const force = heat * heat * 1500;
+        node.vx += (dx / d) * force * dt;
+        node.vy += (dy / d) * force * dt;
+      }
+      node.heat = heat;
+
+      node.vx += -node.ox * spring * dt;
+      node.vy += -node.oy * spring * dt;
+      const damp = Math.exp(-2.6 * dt);
+      node.vx *= damp;
+      node.vy *= damp;
+      node.ox += node.vx * dt;
+      node.oy += node.vy * dt;
+    }
+
+    const span = D_NEAR - D_FAR;
+    const facing = depth => Math.max(0, Math.min(1, (depth - D_FAR) / span));
 
     context.globalCompositeOperation = 'lighter';
 
-    for (const mote of motes) {
-      // With the vortex open the whole field turns faster, as if the air moved.
-      mote.angle += mote.speed * (1 + swirl * 0.85) * dt;
-      mote.wobble += mote.wobbleSpeed * dt;
-
-      const radius = mote.radius + Math.sin(mote.wobble) * 0.035;
-      const x = cx + Math.cos(mote.angle + sway) * radius * unit;
-      const y = cy + Math.sin(mote.angle * 0.94 + sway) * radius * unit * 0.66;
-
-      // The pointer opens a vortex: nearby motes curl around it and are swept
-      // out of the way, then drift back into their orbit.
-      const dx = x - pointer.x;
-      const dy = y - pointer.y;
-      const distance = Math.hypot(dx, dy);
-      let heat = 0;
-      if (distance < vortex && distance > 0.001) {
-        heat = 1 - distance / vortex;
-        const force = heat * heat * 1100;
-        const nx = dx / distance;
-        const ny = dy / distance;
-        mote.vx += (-ny + nx * 0.32) * force * dt;
-        mote.vy += (nx + ny * 0.32) * force * dt;
+    // Links first, so the points sit on top of their own web. They are batched
+    // into a few opacity steps: one path per step is much cheaper than a stroke
+    // and a style change for every segment.
+    context.lineWidth = 0.7;
+    const STEPS = 5;
+    const buckets = linkBuckets;
+    for (let step = 0; step < STEPS; step++) buckets[step].length = 0;
+    for (const [i, j] of links) {
+      const a = nodes[i];
+      const b = nodes[j];
+      const face = (facing(a.depth) + facing(b.depth)) * 0.5;
+      const alpha = 0.05 + face * 0.2 * (0.75 + a.alpha * 0.25);
+      const step = Math.min(STEPS - 1, Math.max(0, Math.round(((alpha - 0.05) / 0.21) * (STEPS - 1))));
+      const bucket = buckets[step];
+      bucket.push(a.sx, a.sy, b.sx, b.sy);
+    }
+    for (let step = 0; step < STEPS; step++) {
+      const bucket = buckets[step];
+      if (!bucket.length) continue;
+      context.strokeStyle = 'rgba(196,204,236,' + (0.05 + (step / (STEPS - 1)) * 0.21).toFixed(3) + ')';
+      context.beginPath();
+      for (let k = 0; k < bucket.length; k += 4) {
+        context.moveTo(bucket[k], bucket[k + 1]);
+        context.lineTo(bucket[k + 2], bucket[k + 3]);
       }
-      mote.vx *= damp;
-      mote.vy *= damp;
+      context.stroke();
+    }
 
-      const px = x + mote.vx;
-      const py = y + mote.vy;
-      const flicker = 0.72 + Math.sin(mote.wobble * 1.7) * 0.28;
-      const alpha = mote.alpha * flicker * (0.5 + radius * 0.8 + heat * 0.45);
+    // Then the points: a soft bloom under a bright core, both scaled by depth.
+    for (const node of nodes) {
+      const face = facing(node.depth);
+      const twinkle = 0.72 + Math.sin(time * 1.6 + node.phase) * 0.28;
+      const alpha = (0.16 + face * 0.9) * node.alpha * twinkle;
+      const size = node.size * node.depth * (0.9 + node.heat * 0.5);
 
-      // A short streak behind each mote, so the field reads as motion.
-      if (mote.prevX !== undefined) {
-        const dxp = px - mote.prevX;
-        const dyp = py - mote.prevY;
-        if (dxp * dxp + dyp * dyp > 0.01) {
-          context.globalAlpha = alpha * 0.5;
-          context.strokeStyle = 'rgba(214,218,255,0.9)';
-          context.lineWidth = Math.max(0.5, mote.size * 0.34);
-          context.beginPath();
-          context.moveTo(mote.prevX, mote.prevY);
-          context.lineTo(px, py);
-          context.stroke();
-        }
+      // Wide halos only where they read: the near half of the shell and the
+      // few bloomed motes. Stamping one on every point costs more than it shows.
+      if (node.hero) {
+        context.globalAlpha = alpha * 0.24;
+        context.drawImage(sprite, node.sx - size * 4.6, node.sy - size * 4.6, size * 9.2, size * 9.2);
       }
-      mote.prevX = px;
-      mote.prevY = py;
-
+      if (face > 0.52) {
+        context.globalAlpha = alpha * 0.34;
+        context.drawImage(sprite, node.sx - size * 1.9, node.sy - size * 1.9, size * 3.8, size * 3.8);
+      }
       context.globalAlpha = alpha;
-      context.drawImage(sprite, px - mote.size / 2, py - mote.size / 2, mote.size, mote.size);
+      context.drawImage(sprite, node.sx - size, node.sy - size, size * 2, size * 2);
+    }
+
+    // A breath of grain over the whole stage, the way film sits on black.
+    if (patterns.length) {
+      context.globalAlpha = 0.55;
+      context.fillStyle = patterns[Math.floor(time * 14) % patterns.length];
+      const shiftX = Math.random() * 96;
+      const shiftY = Math.random() * 96;
+      context.save();
+      context.translate(shiftX, shiftY);
+      context.fillRect(-shiftX, -shiftY, width, height);
+      context.restore();
     }
 
     context.globalAlpha = 1;
@@ -218,6 +360,7 @@ if (scene) {
     running = false;
     if (!context) return;
     context.globalCompositeOperation = 'source-over';
+    context.globalAlpha = 1;
     context.clearRect(0, 0, width, height);
   };
 
