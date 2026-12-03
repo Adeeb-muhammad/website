@@ -1,0 +1,381 @@
+/*
+ * Cinematic Music page.
+ *
+ * The site frame (header, rail, type, footer) is shared. This sheet only styles
+ * the project-specific blocks: the download panel, the feature grid, the
+ * "two ways" cards and the install steps. The app's own purple is used as a
+ * secondary accent here so the page reads as the app's home on the site while
+ * the yellow site accent still owns the buttons.
+ */
+
+.cm-section {
+  padding-bottom: 64px;
+}
+
+/* ---- Download panel ------------------------------------------------ */
+
+.cm-download {
+  border: 1px solid var(--line);
+  padding: clamp(24px, 4vw, 46px);
+  background:
+    radial-gradient(ellipse at 12% -10%, rgba(167, 139, 250, 0.16), transparent 58%),
+    linear-gradient(160deg, #121018, #0a0a09 72%);
+}
+
+.cm-identity {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+}
+
+.cm-icon {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: 22px;
+  border: 1px solid #ffffff1f;
+  box-shadow: 0 20px 44px #0009;
+}
+
+.cm-identity__text {
+  min-width: 0;
+}
+
+.cm-name {
+  font-size: clamp(30px, 4vw, 46px);
+  letter-spacing: -0.05em;
+  margin-top: 12px;
+}
+
+.cm-version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cm-chip {
+  display: inline-block;
+  font: 9px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b6aec4;
+  border: 1px solid #3a3540;
+  padding: 4px 8px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.cm-lede {
+  margin-top: 28px;
+  max-width: 620px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #a7a0ad;
+}
+
+.cm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.cm-actions .button {
+  min-width: 250px;
+}
+
+.cm-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  margin: 36px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.cm-facts > div {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.cm-facts dt {
+  font: 8px var(--mono);
+  letter-spacing: 0.14em;
+  color: #7f7a86;
+}
+
+.cm-facts dd {
+  margin: 7px 0 0;
+  font: 11px var(--mono);
+  line-height: 1.7;
+  color: #d5d0da;
+  overflow-wrap: anywhere;
+}
+
+.cm-hash {
+  font-size: 10px !important;
+  letter-spacing: 0.02em;
+  color: #9d95a8 !important;
+}
+
+.cm-fineprint {
+  margin-top: 22px;
+  font: 10px var(--mono);
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  color: #827b88;
+  max-width: 640px;
+}
+
+.cm-fineprint--tight {
+  margin-top: 28px;
+}
+
+/* ---- Feature grid -------------------------------------------------- */
+
+.cm-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.cm-feature {
+  background: #0c0b0a;
+  padding: 26px 24px 30px;
+  min-width: 0;
+}
+
+.cm-feature__num {
+  font: 9px var(--mono);
+  letter-spacing: 0.16em;
+  color: #a78bfa;
+}
+
+.cm-feature h3 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin-top: 16px;
+  letter-spacing: -0.035em;
+}
+
+.cm-feature p {
+  margin-top: 14px;
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: #97909d;
+}
+
+/* ---- Two ways ------------------------------------------------------ */
+
+.cm-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.cm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(150deg, #0f0e0d, #0a0a09);
+  padding: clamp(22px, 3vw, 32px);
+  min-width: 0;
+}
+
+.cm-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cm-card h3 {
+  font-size: clamp(22px, 2.4vw, 29px);
+  letter-spacing: -0.04em;
+}
+
+.cm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cm-list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: #a49dab;
+}
+
+.cm-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: #a78bfa;
+  font-size: 12px;
+}
+
+.cm-limit {
+  border-left: 2px solid #4a3f60;
+  padding-left: 13px;
+  font-size: 11px;
+  line-height: 1.85;
+  color: #8d8699;
+}
+
+.cm-card .text-link {
+  margin-top: auto;
+  align-self: flex-start;
+  font-size: 9px;
+}
+
+/* ---- Install steps ------------------------------------------------- */
+
+.cm-steps {
+  list-style: none;
+  counter-reset: cm-step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.cm-steps li {
+  counter-increment: cm-step;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  min-width: 0;
+}
+
+.cm-steps li::before {
+  content: '0' counter(cm-step);
+  font: 10px var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+
+.cm-steps h3 {
+  font-size: 19px;
+  margin-top: 14px;
+  letter-spacing: -0.03em;
+}
+
+.cm-steps p {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: #97909d;
+}
+
+/* ---- Source -------------------------------------------------------- */
+
+.cm-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  border-top: 1px solid var(--line);
+  padding-top: 44px;
+  padding-bottom: 90px;
+}
+
+.cm-source > div {
+  max-width: 640px;
+}
+
+.cm-source h2 {
+  font-size: clamp(26px, 3.2vw, 40px);
+  margin-top: 16px;
+}
+
+.cm-source__copy {
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #97909d;
+}
+
+.cm-inline {
+  color: #c9bfe4;
+  border-bottom: 1px solid #a78bfa;
+  transition: color .2s;
+}
+
+.cm-inline:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.cm-source .button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 950px) {
+  .cm-grid,
+  .cm-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cm-split {
+    grid-template-columns: 1fr;
+  }
+
+  .cm-source {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 26px;
+  }
+}
+
+@media (max-width: 650px) {
+  .cm-section {
+    padding-bottom: 48px;
+  }
+
+  .cm-grid,
+  .cm-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .cm-identity {
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .cm-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 17px;
+  }
+
+  .cm-actions .button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cm-facts {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+  }
+
+  .cm-source {
+    padding-bottom: 60px;
+  }
+
+  .cm-source .button {
+    width: 100%;
+  }
+}
