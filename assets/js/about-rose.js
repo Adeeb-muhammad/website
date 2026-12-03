@@ -1,9 +1,7 @@
-/* About page: a chrome rose that turns with the pointer, wrapped in a
-   constellation of light.
+/* About page: a constellation of light turning in the dark.
 
-   The flower, its bloom, its sheen and the petals of light are CSS. The swarm
-   is a small 2D canvas drawing a shell of points in three dimensions: a sphere
-   of motes, each joined to its two nearest neighbours, turning slowly and
+   A small 2D canvas draws a shell of points in three dimensions: a sphere
+   of motes, each joined to its three nearest neighbours, turning slowly and
    painted additively so the links glow like a swarm seen from inside. The
    pointer pushes the shell open where it passes and sets it spinning a little
    faster, and a breath of film grain keeps the black from banding.
@@ -25,24 +23,11 @@ if (scene) {
 
   const state = { tiltX: 0, tiltY: 0, targetX: 0, targetY: 0, swirl: 0, swirlTarget: 0 };
   const pointer = { x: -1e4, y: -1e4 };
-  const parallax = { x: 0, y: 0 };
 
+  // Eased pointer values, so the shell leans and settles instead of snapping.
   const tilt = () => {
     state.tiltX += (state.targetX - state.tiltX) * 0.08;
     state.tiltY += (state.targetY - state.tiltY) * 0.08;
-
-    scene.style.setProperty('--rx', (state.tiltY * -4.5).toFixed(2) + 'deg');
-    scene.style.setProperty('--ry', (state.tiltX * 8).toFixed(2) + 'deg');
-    scene.style.setProperty('--mx', (50 + state.tiltX * 55).toFixed(1) + '%');
-    scene.style.setProperty('--my', (46 + state.tiltY * 55).toFixed(1) + '%');
-
-    // The drifting petals lag slightly behind the pointer, which reads as depth.
-    parallax.x += (state.tiltX * -30 - parallax.x) * 0.05;
-    parallax.y += (state.tiltY * -30 - parallax.y) * 0.05;
-    scene.style.setProperty('--px', parallax.x.toFixed(1) + 'px');
-    scene.style.setProperty('--py', parallax.y.toFixed(1) + 'px');
-    // The near petals swing a couple of degrees with the pointer as well.
-    scene.style.setProperty('--pr', (state.tiltX * 2.6).toFixed(2) + 'deg');
   };
 
   if (stage) {
@@ -220,7 +205,10 @@ if (scene) {
 
   const frame = now => {
     if (!running) return;
-    requestAnimationFrame(frame);
+    // Reduced motion still gets the constellation, just held still: draw one
+    // frame and stop scheduling.
+    if (reduced.matches) running = false;
+    else requestAnimationFrame(frame);
     if (!visible || document.hidden) { last = now; return; }
 
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
@@ -350,7 +338,7 @@ if (scene) {
   };
 
   const start = () => {
-    if (running || !context || reduced.matches) return;
+    if (running || !context) return;
     running = true;
     last = performance.now();
     requestAnimationFrame(frame);
@@ -396,7 +384,10 @@ if (scene) {
       if (measure()) start();
     }
 
-    reduced.addEventListener?.('change', () => { if (reduced.matches) stop(); else if (visible && measure()) start(); });
+    reduced.addEventListener?.('change', () => {
+      stop();
+      if (visible && measure()) start();
+    });
   }
 
   /* ---- the tilt loop --------------------------------------------------- */
