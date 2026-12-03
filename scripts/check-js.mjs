@@ -22,4 +22,10 @@ try {
   console.error('Missing built music studio at music-studio/index.html.');
   process.exit(1);
 }
+try {
+  accessSync('cinematic-music/app/index.html');
+} catch {
+  console.error('Missing built web player at cinematic-music/app/index.html.');
+  process.exit(1);
+}
 console.log(`Syntax OK: ${files.length} files in ${directory}.`);
