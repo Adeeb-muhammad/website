@@ -27,11 +27,6 @@ The cover art below identifies the films and series reviewed in Adeeb’s Vault.
 
 `chrome-hero.webp` comes from the original supplied website design. `social-card.png` is an original typographic graphic.
 
-`black-rose-open.jpg` is an original image generated for the About page (November 2026), guided by Adeeb’s supplied black-rose references. It is a render rather than a photograph of a real flower. The About page animates this one frame with CSS; there is no second flower behind it.
-
-`petal-a.webp`, `petal-b.webp`, `petal-c.webp` and `petal-d.webp` are original renders of single chrome rose petals, generated for the same page so the drifting petals share the flower’s material. Each is a different pose — a cupped petal, a wide undulating one, a curled wave with a long point, and a smaller shell seen from behind — so the four never read as the same sprite recycled. Their black background was keyed out (flood fill from the frame edges); the images are otherwise unedited.
-
-
 ## Films added October 2026
 
 Posters are stored locally so the public diary does not depend on third-party image hosts. They identify the films reviewed; all artwork belongs to its respective rightsholders.

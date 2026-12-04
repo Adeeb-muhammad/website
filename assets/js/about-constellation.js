@@ -11,24 +11,18 @@
    libraries, and it sleeps whenever the stage is off screen or the tab is
    hidden. */
 
-const scene = document.querySelector('[data-rose-scene]');
+const scene = document.querySelector('[data-constellation-scene]');
 
 if (scene) {
-  const stage = scene.querySelector('[data-rose-stage]');
-  const canvas = scene.querySelector('[data-rose-dust]');
+  const stage = scene.querySelector('[data-constellation-stage]');
+  const canvas = scene.querySelector('[data-constellation-canvas]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const fine = matchMedia('(hover: hover) and (pointer: fine)');
 
   /* ---- pointer --------------------------------------------------------- */
 
-  const state = { tiltX: 0, tiltY: 0, targetX: 0, targetY: 0, swirl: 0, swirlTarget: 0 };
+  // The lean itself is eased each frame, so the shell settles instead of snapping.
+  const state = { targetY: 0, swirl: 0, swirlTarget: 0 };
   const pointer = { x: -1e4, y: -1e4 };
-
-  // Eased pointer values, so the shell leans and settles instead of snapping.
-  const tilt = () => {
-    state.tiltX += (state.targetX - state.tiltX) * 0.08;
-    state.tiltY += (state.targetY - state.tiltY) * 0.08;
-  };
 
   if (stage) {
     stage.addEventListener('pointermove', event => {
@@ -36,12 +30,10 @@ if (scene) {
       pointer.x = event.clientX - rect.left;
       pointer.y = event.clientY - rect.top;
       if (reduced.matches) return;
-      state.targetX = Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5));
       state.targetY = Math.max(-0.5, Math.min(0.5, (event.clientY - rect.top) / rect.height - 0.5));
       state.swirlTarget = 1;
     });
     stage.addEventListener('pointerleave', () => {
-      state.targetX = 0;
       state.targetY = 0;
       state.swirlTarget = 0;
       pointer.x = pointer.y = -1e4;
@@ -49,7 +41,6 @@ if (scene) {
   }
 
   reduced.addEventListener?.('change', () => {
-    state.targetX = 0;
     state.targetY = 0;
     state.swirlTarget = 0;
   });
@@ -222,7 +213,7 @@ if (scene) {
 
     // It turns on its own, leans toward the pointer, and speeds up under it.
     spin += (0.19 + swirl * 0.55) * dt;
-    lean += (state.tiltY * 0.6 - lean) * Math.min(1, dt * 2.6);
+    lean += (state.targetY * 0.6 - lean) * Math.min(1, dt * 1.4);
 
     const cosY = Math.cos(spin);
     const sinY = Math.sin(spin);
@@ -389,14 +380,4 @@ if (scene) {
       if (visible && measure()) start();
     });
   }
-
-  /* ---- the tilt loop --------------------------------------------------- */
-
-  const loop = () => {
-    requestAnimationFrame(loop);
-    if (document.hidden) return;
-    tilt();
-  };
-
-  if (fine.matches) loop();
 }
