@@ -24,6 +24,7 @@ const htmlFiles = [
   '404.html',
   'LICENSES/index.html',
   'music-studio/index.html',
+  'home/index.html',
 ];
 
 const cacheVersion = /const CACHE_VERSION = '(\d+)'/.exec(
