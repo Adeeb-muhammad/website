@@ -11,7 +11,7 @@ if (errors.length) throw new Error(`Invalid archive:\n${errors.join('\n')}`);
 for (const entry of data.entries) {
   for (const key of ['image', 'poster']) if (entry[key].startsWith('assets/')) await access(path.join(root, entry[key]));
 }
-const htmlFiles = ['index.html', 'studio.html', 'currently-watching.html', 'reading-log.html', 'tools.html', 'vault-archive.html', 'canvas-pro.html', '404.html', 'LICENSES/index.html', 'music-studio/index.html', 'cinematic-music/index.html'];
+const htmlFiles = ['index.html', 'studio.html', 'currently-watching.html', 'reading-log.html', 'tools.html', 'vault-archive.html', 'canvas-pro.html', '404.html', 'LICENSES/index.html', 'music-studio/index.html'];
 
 for (const file of htmlFiles) {
   const html = await readFile(path.join(root, file), 'utf8');
@@ -55,7 +55,7 @@ if (!fonts.includes('@font-face')) throw new Error('Self-hosted fonts have not b
 for (const match of fonts.matchAll(/url\(['"]?(\.\/[^)'"\s]+)['"]?\)/g)) await access(path.join(root, 'assets/fonts', match[1]));
 await rm(path.join(root, 'dist'), { recursive: true, force: true });
 await mkdir(path.join(root, 'dist'), { recursive: true });
-for (const file of ['index.html', 'studio.html', 'currently-watching.html', 'reading-log.html', 'tools.html', 'vault-archive.html', 'canvas-pro.html', '404.html', 'CNAME', '.nojekyll', 'robots.txt', 'sitemap.xml', 'assets', 'data', 'LICENSES', 'music-studio', 'cinematic-music']) await cp(path.join(root, file), path.join(root, 'dist', file), { recursive: true });
+for (const file of ['index.html', 'studio.html', 'currently-watching.html', 'reading-log.html', 'tools.html', 'vault-archive.html', 'canvas-pro.html', '404.html', 'CNAME', '.nojekyll', 'robots.txt', 'sitemap.xml', 'assets', 'data', 'LICENSES', 'music-studio']) await cp(path.join(root, file), path.join(root, 'dist', file), { recursive: true });
 
 for (const file of htmlFiles) {
   const output = path.join(root, 'dist', file);
