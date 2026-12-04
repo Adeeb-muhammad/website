@@ -45,7 +45,20 @@ const PRESETS = {
   Dream: { exp: 12, con: -15, sat: 18, temp: -8, tint: 10, fade: 25, sh: 20, hi: -10, split: 25, sc: '#6a5acd', hc: '#ffb6c1' },
   'Warm film': { temp: 35, con: 12, sat: 10, fade: 15, grain: 18, vig: 20 }
 };
-const SLIDERS = [['exp', 'Exposure', -100, 100], ['con', 'Contrast', -100, 100], ['hi', 'Highlights', -100, 100], ['sh', 'Shadows', -100, 100], ['temp', 'Temperature', -100, 100], ['tint', 'Tint', -100, 100], ['sat', 'Saturation', -100, 100], ['hue', 'Hue shift', -180, 180], ['fade', 'Fade', 0, 100], ['split', 'Split-tone amount', 0, 100], ['vig', 'Vignette', 0, 100], ['grain', 'Film grain', 0, 100]];
+const SLIDERS = [
+  ['exp', 'Exposure', -100, 100],
+  ['con', 'Contrast', -100, 100],
+  ['hi', 'Highlights', -100, 100],
+  ['sh', 'Shadows', -100, 100],
+  ['temp', 'Temperature', -100, 100],
+  ['tint', 'Tint', -100, 100],
+  ['sat', 'Saturation', -100, 100],
+  ['hue', 'Hue shift', -180, 180],
+  ['fade', 'Fade', 0, 100],
+  ['split', 'Split-tone amount', 0, 100],
+  ['vig', 'Vignette', 0, 100],
+  ['grain', 'Film grain', 0, 100]
+];
 
 const view = $('#cp-view'), vx = view.getContext('2d'), comp = document.createElement('canvas'), stroke = document.createElement('canvas');
 const cpPanel = $('.cp'), cpExpand = $('#cp-expand');
@@ -92,7 +105,11 @@ function mirrors(x, y) {
   if (m === 'mx') c.push([2 * X - x, y]); else if (m === 'my') c.push([x, 2 * Y - y]); else if (m === 'quad') c.push([2 * X - x, y], [x, 2 * Y - y], [2 * X - x, 2 * Y - y]);
   else if (m === 'rad' || m === 'kal') {
     c = []; const dx = x - X, dy = y - Y;
-    for (let i = 0; i < st.n; i++) { const a = 6.2832 * i / st.n, co = Math.cos(a), si = Math.sin(a); c.push([X + dx * co - dy * si, Y + dx * si + dy * co]); if (m === 'kal') c.push([X + dx * co + dy * si, Y + dx * si - dy * co]); }
+    for (let i = 0; i < st.n; i++) {
+      const a = 6.2832 * i / st.n, co = Math.cos(a), si = Math.sin(a);
+      c.push([X + dx * co - dy * si, Y + dx * si + dy * co]);
+      if (m === 'kal') c.push([X + dx * co + dy * si, Y + dx * si - dy * co]);
+    }
   }
   return c;
 }
@@ -100,8 +117,19 @@ function stamp(g, x, y, p) {
   const b = st.tool === 'eraser' ? 'pen' : st.brush; let s = st.size * (.4 + .6 * p); if (b === 'hl') s *= 1.7;
   g.fillStyle = st.color; g.globalAlpha = 1;
   if (b === 'spray') { g.globalAlpha = .55; for (let i = 0; i < s; i++) { const a = Math.random() * 6.2832, r = Math.random() * s; g.fillRect(x + Math.cos(a) * r, y + Math.sin(a) * r, 1.7, 1.7); } }
-  else if (b === 'air') { const r = s * 1.2, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, st.color + '38'); q.addColorStop(1, st.color + '00'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
-  else if (b === 'pencil') { g.globalAlpha = .4; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(x + (Math.random() - .5) * s * .6, y + (Math.random() - .5) * s * .6, Math.max(.6, s * .18), 0, 6.2832); g.fill(); } }
+  else if (b === 'air') {
+    const r = s * 1.2, q = g.createRadialGradient(x, y, 0, x, y, r);
+    q.addColorStop(0, st.color + '38'); q.addColorStop(1, st.color + '00');
+    g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  else if (b === 'pencil') {
+    g.globalAlpha = .4;
+    for (let i = 0; i < 4; i++) {
+      g.beginPath();
+      g.arc(x + (Math.random() - .5) * s * .6, y + (Math.random() - .5) * s * .6, Math.max(.6, s * .18), 0, 6.2832);
+      g.fill();
+    }
+  }
   else if (b === 'callig') { g.save(); g.translate(x, y); g.rotate(-.8); g.scale(1, .25); g.beginPath(); g.arc(0, 0, s * .7, 0, 6.2832); g.fill(); g.restore(); }
   else { g.globalAlpha = b === 'marker' ? .55 : 1; g.beginPath(); g.arc(x, y, s / 2, 0, 6.2832); g.fill(); }
   g.globalAlpha = 1;
@@ -167,7 +195,11 @@ function exportPNG(graded) {
   if (graded && gradeActive()) { const im = x.getImageData(0, 0, W, H); grade(im.data, W, H); x.putImageData(im, 0, 0); }
   o.toBlob((b) => {
     if (!b) { say('PNG export failed. Try a smaller canvas or another browser.'); return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (graded ? 'vault-graded' : 'vault-canvas') + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = (graded ? 'vault-graded' : 'vault-canvas') + '.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   });
 }
 
@@ -188,7 +220,11 @@ $('#cp-hc').oninput = (e) => { G.hc = e.target.value; later(); };
 $('#cp-undo').onclick = () => step(undo, redo); $('#cp-redo').onclick = () => step(redo, undo);
 $('#cp-clear').onclick = () => { snap(); layers[cur].x.clearRect(0, 0, W, H); paint(); say('Layer cleared. Undo brings it back.'); };
 $('#cp-add').onclick = () => { if (layers.length >= 5) return say('Up to 5 layers.'); layers.push(mk()); cur = layers.length - 1; listLayers(); };
-$('#cp-del').onclick = () => { if (layers.length < 2) return say('Keep at least one layer.'); layers.splice(cur, 1); cur = Math.min(cur, layers.length - 1); undo = []; redo = []; btns(); listLayers(); paint(); say('Layer deleted.'); };
+$('#cp-del').onclick = () => {
+  if (layers.length < 2) return say('Keep at least one layer.');
+  layers.splice(cur, 1); cur = Math.min(cur, layers.length - 1); undo = []; redo = []; btns(); listLayers(); paint();
+  say('Layer deleted.');
+};
 $('#cp-reset-grade').onclick = () => { $('#cp-preset').value = 'Original'; applyGrade({ ...G0, sc: '#1f6f8b', hc: '#ff9a4d' }); };
 $('#cp-png-g').onclick = () => exportPNG(true); $('#cp-png').onclick = () => exportPNG(false);
 const cmp = $('#cp-compare'); cmp.addEventListener('pointerdown', () => { hold = true; paint(); });
@@ -198,7 +234,12 @@ $('#cp-import').onchange = (e) => {
   if (!f || !/^image\/(png|jpe?g|webp)$/.test(f.type)) return say('Choose a JPG, PNG or WebP image.');
   if (f.size > 15e6) return say('That image is over 15 MB.');
   const u = URL.createObjectURL(f), im = new Image();
-  im.onload = () => { snap(); const k = Math.min(W / im.width, H / im.height), w = im.width * k, h = im.height * k; layers[cur].x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); URL.revokeObjectURL(u); paint(); say('Image placed on the current layer. Try a grade.'); };
+  im.onload = () => {
+    snap();
+    const k = Math.min(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+    layers[cur].x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    URL.revokeObjectURL(u); paint(); say('Image placed on the current layer. Try a grade.');
+  };
   im.onerror = () => { URL.revokeObjectURL(u); say('Could not read that image.'); }; im.src = u;
 };
 document.addEventListener('keydown', (e) => {
@@ -222,7 +263,9 @@ async function exitCanvasExpanded() {
 cpExpand.addEventListener('click', async () => {
   if (cpExpanded) { await exitCanvasExpanded(); return; }
   setCanvasExpanded(true);
-  try { if (cpPanel.requestFullscreen && window.innerWidth > 1000 && window.screen.width > 1000) await cpPanel.requestFullscreen(); } catch { /* CSS overlay still works without the Fullscreen API. */ }
+  try {
+    if (cpPanel.requestFullscreen && window.innerWidth > 1000 && window.screen.width > 1000) await cpPanel.requestFullscreen();
+  } catch { /* CSS overlay still works without the Fullscreen API. */ }
 });
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && cpExpanded) {
