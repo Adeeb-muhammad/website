@@ -1,4 +1,5 @@
 import { DRAFT_KEY, archiveFilterParams, archiveStats, escapeHTML as e, loadArchive, normaliseArchiveQuery, ratingMarkup, readArchiveFilters, safeURL, selectEntries, validateArchive } from './core.js?v=9';
+import { copyText } from './clipboard.js?v=1';
 
 const $ = selector => document.querySelector(selector);
 let archive;
@@ -27,17 +28,10 @@ function toast(message) {
 }
 
 async function copy(text) {
-  try {
-    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
-    else {
-      const field = document.createElement('textarea');
-      field.value = text; field.style.cssText = 'position:fixed;opacity:0';
-      document.body.append(field); field.select();
-      const copied = document.execCommand('copy'); field.remove();
-      if (!copied) throw new Error('Copy unavailable');
-    }
-    toast('LINK COPIED. SEND IT SOMEWHERE GOOD.');
-  } catch { toast('Could not copy automatically. Copy the link from your address bar.'); }
+  const copied = await copyText(text);
+  toast(copied
+    ? 'LINK COPIED. SEND IT SOMEWHERE GOOD.'
+    : 'Could not copy automatically. Copy the link from your address bar.');
 }
 
 function poster(entry, { featured = false, index = 0 } = {}) {
