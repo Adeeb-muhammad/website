@@ -1,0 +1,77 @@
+/* Private desk at /home. Reuses the site's palette and fonts, standalone by design. */
+:root{
+  --bg:#080808;--panel:#0d0d0c;--surface:#131312;--ink:#e8e5df;--muted:#888780;--dim:#6d6e66;
+  --accent:#faff00;--line:#242420;--pad:clamp(22px,5vw,72px);
+  --display:'Syne','Arial Black',sans-serif;--body:'Geist',Arial,sans-serif;--mono:'JetBrains Mono',monospace;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#080808}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+h1,h2{margin:0;font-family:var(--display);font-weight:800;line-height:1.02;letter-spacing:-.05em}
+p{margin:0}
+.desk{min-height:100vh;padding:0 var(--pad);display:flex;flex-direction:column}
+
+.desk-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px 0;border-bottom:1px solid var(--line)}
+.desk-brand{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-1px;white-space:nowrap}
+.desk-brand-vault{margin-left:6px;background:linear-gradient(110deg,#5267a5,#82649f 37%,#b27a81 72%,#ca915f);background-clip:text;-webkit-background-clip:text;color:transparent}
+.desk-meta{font:9px/1.6 var(--mono);letter-spacing:.13em;color:var(--muted);display:flex;align-items:center;white-space:nowrap}
+.desk-meta i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:9px}
+
+.hero{padding:clamp(46px,9vh,96px) 0 clamp(40px,7vh,72px)}
+.eyebrow{font:10px/1.6 var(--mono);letter-spacing:.16em;color:var(--accent);margin-bottom:22px}
+.hero h1{font-size:clamp(42px,10.5vw,124px);letter-spacing:-.06em}
+.outline{color:transparent;-webkit-text-stroke:1px #65665e}
+.hero-note{max-width:47ch;margin-top:26px;font-size:14px;color:#a9a49b;line-height:1.8}
+
+.block{padding-bottom:clamp(44px,7vh,76px)}
+.block-head{margin-bottom:24px;border-top:1px solid var(--line);padding-top:20px}
+.block-head .eyebrow{margin-bottom:14px;font-size:9px;letter-spacing:.14em}
+.block-head h2{font-size:clamp(24px,3.4vw,40px)}
+.muted{color:var(--muted)}
+.section-note{margin-top:12px;font-size:13px;color:var(--muted);max-width:52ch}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid-compact{grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
+
+.tile{position:relative;display:flex;flex-direction:column;gap:6px;padding:22px 20px 20px;min-height:140px;background:var(--panel);border:1px solid var(--line);transition:background .2s,border-color .2s,transform .2s}
+.tile-sm{min-height:112px;padding:18px 17px}
+.tile:hover,.tile:focus-visible{background:var(--surface);border-color:#5c5c2b;transform:translateY(-2px)}
+.tile-kicker{font:9px/1.6 var(--mono);letter-spacing:.12em;color:var(--dim)}
+.tile strong{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.12;letter-spacing:-.035em;margin-top:auto}
+.tile-sm strong{font-size:17px}
+.tile-meta{font-size:12px;color:var(--muted);line-height:1.6}
+.tile-arrow{position:absolute;right:16px;top:14px;font:16px var(--mono);color:var(--dim);transition:color .2s,transform .2s}
+.tile:hover .tile-arrow{color:var(--accent);transform:translate(2px,-2px)}
+
+.tile-pending{border-style:dashed;border-color:#33332c;background:transparent}
+.tile-pending strong{color:#9c9a8e}
+.tile-pending .tile-meta{color:#7c7a6f;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+
+.desk-foot{margin-top:auto;border-top:1px solid var(--line);padding:22px 0 34px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.desk-foot p{font:9px/1.7 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.desk-foot a{font:9px/1.7 var(--mono);letter-spacing:.12em;color:var(--ink);border-bottom:1px solid transparent;min-height:44px;display:inline-flex;align-items:center;gap:10px;transition:color .2s,border-color .2s}
+.desk-foot a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.desk-foot a span{font-size:14px}
+
+@media(max-width:650px){
+  .desk-head{padding:18px 0;flex-wrap:wrap;gap:6px 14px}
+  .desk-brand{font-size:17px}
+  .desk-meta{font-size:8px;letter-spacing:.1em;white-space:normal;line-height:1.5}
+  .hero h1{font-size:clamp(34px,10vw,60px)}
+  .block-head h2{font-size:clamp(20px,6.2vw,26px)}
+  .grid,.grid-compact{grid-template-columns:1fr}
+  .tile{min-height:0}
+  .tile strong{font-size:22px}
+  .hero-note{font-size:13px}
+}
+@media(max-width:365px){
+  .hero h1{font-size:clamp(26px,8.4vw,32px)}
+  .block-head h2{font-size:clamp(19px,6vw,24px)}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  .tile:hover,.tile:focus-visible{transform:none}
+}

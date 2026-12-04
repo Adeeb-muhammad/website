@@ -50,7 +50,7 @@ function referencesIn(file, source) {
 }
 
 const sourceFiles = [...new Set([...list(['*.html']), ...list(['*.js'])])]
-  .filter(file => !file.startsWith('music-studio/') && !file.startsWith('cinematic-music/') && !file.startsWith('dist/'))
+  .filter(file => !file.startsWith('music-studio/') && !file.startsWith('dist/'))
   .filter(file => !file.includes('node_modules/'));
 
 const currentRefs = [];
