@@ -796,6 +796,31 @@
       "poster": "assets/images/to-your-eternity-poster.webp",
       "image": "",
       "isSample": false
+    },
+    {
+      "id": "jailer-2",
+      "title": "Jailer 2",
+      "year": 2026,
+      "type": "film",
+      "category": "general",
+      "languages": [
+        "Tamil"
+      ],
+      "status": "watched",
+      "director": "Nelson Dilipkumar",
+      "genres": [
+        "Action",
+        "Comedy",
+        "Drama"
+      ],
+      "runtime": 165,
+      "rating": 3.9,
+      "review": "",
+      "watchedOn": "",
+      "favourite": false,
+      "poster": "assets/images/jailer-2-poster.webp",
+      "image": "",
+      "isSample": false
     }
   ]
 }
