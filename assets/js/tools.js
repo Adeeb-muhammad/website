@@ -1,7 +1,7 @@
-import { createImagePDF, analyzeLinks, classifyHTTP, linksCSV, safeFilename, readTar, loadScript, CONVERSION_LIMITS } from './tools-core.js?v=5';
+import { createImagePDF, analyzeLinks, classifyHTTP, linksCSV, safeFilename, readTar, loadScript, CONVERSION_LIMITS } from './tools-core.js?v=6';
 import { initNotebook } from './notebook.js?v=8';
 import { unixTimestampDate } from './time-core.js?v=1';
-import { escapeHTML as e } from './core.js?v=10';
+import { escapeHTML as e } from './core.js?v=11';
 import { csvToObjects, jsonToCSV } from './csv-core.js?v=1';
 import { countLines } from './text-core.js?v=1';
 import { decodeBase64, jsonToXML } from './convert-core.js?v=1';
@@ -168,7 +168,11 @@ $('#image-list').addEventListener('click', async event => {
     return;
   }
   if (action === 'remove') { const [image] = images.splice(index, 1); originalBytes -= image.originalSize; URL.revokeObjectURL(image.preview); }
-  else { const target = action === 'up' ? index - 1 : index + 1; if (target < 0 || target >= images.length) return; [images[index], images[target]] = [images[target], images[index]]; }
+  else {
+    const target = action === 'up' ? index - 1 : index + 1;
+    if (target < 0 || target >= images.length) return;
+    [images[index], images[target]] = [images[target], images[index]];
+  }
   renderImages(Math.min(action === 'up' ? index - 1 : action === 'down' ? index + 1 : index, images.length - 1));
   if (!images.length) $('#image-files').focus();
 });
@@ -240,7 +244,10 @@ function initImageBatch(prefix, mode) {
     const errors = [];
     for (const file of selected) {
       if (files.length >= 20) { errors.push('Maximum 20 images per batch.'); break; }
-      if (file.size > 15 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { errors.push(file.name + ': use JPG, PNG, or WebP up to 15 MB.'); continue; }
+      if (file.size > 15 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        errors.push(file.name + ': use JPG, PNG, or WebP up to 15 MB.');
+        continue;
+      }
       const url = URL.createObjectURL(file);
       try {
         const img = new Image();
@@ -270,7 +277,12 @@ function initImageBatch(prefix, mode) {
     if (gone) URL.revokeObjectURL(gone.preview);
     render();
   });
-  clear.addEventListener('click', () => { if (busy) return; files.forEach(f => URL.revokeObjectURL(f.preview)); files.length = 0; render(); setStatus(status, 'Image list cleared.'); });
+  clear.addEventListener('click', () => {
+    if (busy) return;
+    files.forEach(f => URL.revokeObjectURL(f.preview));
+    files.length = 0; render();
+    setStatus(status, 'Image list cleared.');
+  });
   run.addEventListener('click', async () => {
     if (!files.length || busy) return;
     busy = true; render();
@@ -287,10 +299,13 @@ function initImageBatch(prefix, mode) {
         try {
           const img = new Image(); await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
           const edge = max === 'original' ? Infinity : Number(max); const ratio = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
-          const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio)); canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
           const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas is unavailable.');
           if (format === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); } ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const blob = await new Promise(resolve => canvas.toBlob(resolve, format, q)); if (!blob || blob.type !== format) throw new Error('This browser cannot export ' + ext.toUpperCase() + '.');
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, format, q));
+          if (!blob || blob.type !== format) throw new Error('This browser cannot export ' + ext.toUpperCase() + '.');
           let base = item.name; const dot = base.lastIndexOf('.'); if (dot > 0) base = base.slice(0, dot);
           download(blob, safeFilename(base, 'image') + '-' + (mode === 'compress' ? 'compressed' : 'converted') + '.' + ext, blob.type); done++; outputTotal += blob.size;
         } catch (err) { failures.push(item.name + ': ' + (err.message || 'Conversion failed.')); } finally { URL.revokeObjectURL(url); }
@@ -354,7 +369,11 @@ $('#markdown-example').addEventListener('click', async () => {
     + '| Write | In progress |\n| Export | Up next |\n\n```js\nconst nextStep = "Keep going";\n```\n';
   renderMarkdown(); setStatus('#markdown-status', 'Example loaded. Edit anything, then print or save as PDF.');
 });
-$('#markdown-download').addEventListener('click', () => download($('#markdown-input').value, `${safeFilename($('#markdown-title').value, 'my-notes')}.md`, 'text/markdown;charset=utf-8'));
+$('#markdown-download').addEventListener('click', () => download(
+  $('#markdown-input').value,
+  `${safeFilename($('#markdown-title').value, 'my-notes')}.md`,
+  'text/markdown;charset=utf-8'
+));
 $('#markdown-print').addEventListener('click', () => {
   clearTimeout(markdownTimer); renderMarkdown();
   if ($('#markdown-print').disabled) return;
@@ -403,7 +422,9 @@ $('#links-input').addEventListener('input', () => {
   setStatus('#links-status', 'Links changed. Choose Analyze links to refresh the results.');
 });
 async function checkLink(row, signal) {
-  if (location.protocol === 'https:' && new URL(row.url).protocol === 'http:') return { state: 'unverified', message: 'This HTTPS page cannot verify an insecure HTTP address. Open it manually.' };
+  if (location.protocol === 'https:' && new URL(row.url).protocol === 'http:') {
+    return { state: 'unverified', message: 'This HTTPS page cannot verify an insecure HTTP address. Open it manually.' };
+  }
   const controller = new AbortController();
   const stop = () => controller.abort(); signal.addEventListener('abort', stop, { once: true });
   const timer = setTimeout(() => controller.abort(), 7000);
@@ -439,7 +460,10 @@ $('#links-check').addEventListener('click', async () => {
       const result = await checkLink(row, controller.signal);
       for (const match of rows) { if (match.url) { const u = new URL(match.url); u.hash = ''; if (u.href === url) Object.assign(match, result); } }
       completed++;
-      if (linkRows === rows) { renderLinks(); setStatus('#links-status', `Checked ${completed} of ${unique.length} unique pages. Browser restrictions will appear as unverified.`); }
+      if (linkRows === rows) {
+        renderLinks();
+        setStatus('#links-status', `Checked ${completed} of ${unique.length} unique pages. Browser restrictions will appear as unverified.`);
+      }
     }
   };
   try { await Promise.all(Array.from({ length: Math.min(4, unique.length) }, worker)); }
@@ -475,8 +499,22 @@ function runTextConversion() {
       case 'title': result=source.toLocaleLowerCase().replace(/(^|[\s([{—–-])([\p{L}\p{N}])/gu,(m,p,c)=>p+c.toLocaleUpperCase()); break;
       case 'sentence': result=source.toLocaleLowerCase().replace(/(^|[.!?]\s+)([\p{L}])/gu,(m,p,c)=>p+c.toLocaleUpperCase()); break;
       case 'sort-lines': result=source.split(/\r?\n/).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).join('\n'); break;
-      case 'unique-lines': { const seen=new Set(); result=source.split(/\r?\n/).filter(line=>{const k=line.trim();if(seen.has(k))return false;seen.add(k);return true;}).join('\n'); break; }
-      case 'trim-lines': result=source.split(/\r?\n/).map(line=>line.trim().replace(/[ \t]{2,}/g,' ')).filter((line,i,arr)=>line!=='' || (i>0 && arr[i-1]!=='')).join('\n').trim(); break;
+      case 'unique-lines': {
+        const seen = new Set();
+        result = source.split(/\r?\n/).filter(line => {
+          const k = line.trim();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        }).join('\n');
+        break;
+      }
+      case 'trim-lines':
+        result = source.split(/\r?\n/)
+          .map(line => line.trim().replace(/[ \t]{2,}/g, ' '))
+          .filter((line, i, arr) => line !== '' || (i > 0 && arr[i - 1] !== ''))
+          .join('\n').trim();
+        break;
       case 'csv-json': result=JSON.stringify(csvToObjects(source),null,2); break;
       case 'json-csv': result=jsonToCSV(JSON.parse(source)); break;
       case 'word-count': {
@@ -687,7 +725,10 @@ function updateFileMode(){
  fileSelection=[];fileInput.value='';renderFileSelection();
 }
 function renderFileSelection(){
- $('#file-convert-list').innerHTML=fileSelection.map(f=>'<li><div class="image-info"><strong>'+e(f.name)+'</strong><span>'+ (f.size/1024/1024).toFixed(2)+' MB</span></div></li>').join('');
+ $('#file-convert-list').innerHTML = fileSelection.map(f =>
+   '<li><div class="image-info"><strong>' + e(f.name) + '</strong><span>'
+   + (f.size / 1024 / 1024).toFixed(2) + ' MB</span></div></li>'
+ ).join('');
  $('#file-convert-run').disabled=!fileSelection.length;
  $('#file-convert-clear').disabled=!fileSelection.length;
 }
@@ -730,7 +771,11 @@ async function imageFileToDataURL(file) {
   });
 }
 async function convertFiles(){
- if(!fileSelection.length)return;const mode=fileMode.value;const files=[...fileSelection];$('#file-convert-run').disabled=true;setStatus(fileStatus,'Converting locally… this may take a moment.');
+ if (!fileSelection.length) return;
+ const mode = fileMode.value;
+ const files = [...fileSelection];
+ $('#file-convert-run').disabled = true;
+ setStatus(fileStatus, 'Converting locally… this may take a moment.');
  try{
   let blob,filename;
   if(mode==='images-pdf'){
@@ -763,7 +808,8 @@ async function convertFiles(){
     const docXML = new DOMParser().parseFromString(container, 'application/xml');
     const opfPath = docXML.querySelector('rootfile')?.getAttribute('full-path');
     if (!opfPath || !zip.file(opfPath)) throw new Error('Could not locate the EPUB book package.');
-    const opf= new DOMParser().parseFromString(await zip.file(opfPath).async('text'),'application/xml');const base=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')+1):'';
+    const opf = new DOMParser().parseFromString(await zip.file(opfPath).async('text'), 'application/xml');
+    const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
     const manifest = new Map([...opf.querySelectorAll('manifest item')].map(n => [n.getAttribute('id'), n.getAttribute('href')]));
     const ids = [...opf.querySelectorAll('spine itemref')].map(n => n.getAttribute('idref'));
     for (const id of ids) {
@@ -772,13 +818,25 @@ async function convertFiles(){
       const entry = zip.file(path); if (!entry) continue;
       const docHTML = new DOMParser().parseFromString(await entry.async('text'), 'text/html');
       textContent += docHTML.body.innerText + '\n\n';
-      if (textContent.length > CONVERSION_LIMITS.textChars) throw new Error('The extracted book text is too long (limit ' + CONVERSION_LIMITS.textChars.toLocaleString() + ' characters).');
+      if (textContent.length > CONVERSION_LIMITS.textChars) {
+        throw new Error('The extracted book text is too long (limit '
+          + CONVERSION_LIMITS.textChars.toLocaleString() + ' characters).');
+      }
     }
     if(!textContent.trim())throw new Error('No readable chapter text was found in this EPUB.');
    }
    if(textContent.length>CONVERSION_LIMITS.textChars)throw new Error('The extracted text is too long (limit '+CONVERSION_LIMITS.textChars.toLocaleString()+' characters).');
-   const PDF=await getJsPDF();const doc=new PDF({unit:'pt',format:'a4'});const margin=44,width=doc.internal.pageSize.getWidth()-88;doc.setFont('helvetica','normal');doc.setFontSize(10);
-   const lines=doc.splitTextToSize(textContent.replace(/\r/g,''),width);let y=48;for(const line of lines){if(y>doc.internal.pageSize.getHeight()-44){doc.addPage();y=48;}doc.text(line,44,y);y+=13;}
+   const PDF = await getJsPDF();
+   const doc = new PDF({ unit: 'pt', format: 'a4' });
+   const margin = 44, width = doc.internal.pageSize.getWidth() - 88;
+   doc.setFont('helvetica', 'normal');
+   doc.setFontSize(10);
+   const lines = doc.splitTextToSize(textContent.replace(/\r/g, ''), width);
+   let y = 48;
+   for (const line of lines) {
+     if (y > doc.internal.pageSize.getHeight() - 44) { doc.addPage(); y = 48; }
+     doc.text(line, 44, y); y += 13;
+   }
    blob=doc.output('blob');filename=outputName('pdf');
   } else if(mode==='pdf-txt'||mode==='pdf-images'){
    const pdfjs=await getPDFJS(),pdf=await pdfjs.getDocument({data:await readAsArrayBuffer(files[0])}).promise;
@@ -832,7 +890,9 @@ async function convertFiles(){
    for(const entry of entries){if(entry.dir)zip.folder(entry.name);else zip.file(entry.name,entry.data);}
    blob=await zip.generateAsync({type:'blob'});filename=outputName('zip');
   }
-  if(!blob||!filename)throw new Error('This conversion is not available.');downloadBlob(blob,filename);setStatus(fileStatus,'Done — downloaded '+filename+'. Your source file was not uploaded.');
+  if (!blob || !filename) throw new Error('This conversion is not available.');
+  downloadBlob(blob, filename);
+  setStatus(fileStatus, 'Done — downloaded ' + filename + '. Your source file was not uploaded.');
  }catch(err){setStatus(fileStatus,err?.message||'Conversion failed. Please check the file and try again.',true);}
  finally{$('#file-convert-run').disabled=!fileSelection.length;}
 }

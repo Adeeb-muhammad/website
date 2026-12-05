@@ -20,7 +20,10 @@ function grade(d, w, h) {
   const m00 = .213 + co * .787 - si * .213, m01 = .715 - co * .715 - si * .715, m02 = .072 - co * .072 + si * .928;
   const m10 = .213 - co * .213 + si * .143, m11 = .715 + co * .285 + si * .14, m12 = .072 - co * .072 - si * .283;
   const m20 = .213 - co * .213 - si * .787, m21 = .715 - co * .715 + si * .715, m22 = .072 + co * .928 + si * .072;
-  const r1 = s1[0], g1 = s1[1], b1 = s1[2], r2 = s2[0], g2 = s2[1], b2 = s2[2]; let seed = 1234567, i = 0; const xs = new Float64Array(w); for (let x = 0; x < w; x++) xs[x] = (x / w - .5) ** 2;
+  const r1 = s1[0], g1 = s1[1], b1 = s1[2], r2 = s2[0], g2 = s2[1], b2 = s2[2];
+  let seed = 1234567, i = 0;
+  const xs = new Float64Array(w);
+  for (let x = 0; x < w; x++) xs[x] = (x / w - .5) ** 2;
   for (let y = 0; y < h; y++) {
     const yy = (y / h - .5) ** 2;
     for (let x = 0; x < w; x++, i += 4) {
@@ -28,7 +31,12 @@ function grade(d, w, h) {
       if (hue) { const nr = r * m00 + g * m01 + b * m02, ng = r * m10 + g * m11 + b * m12; b = r * m20 + g * m21 + b * m22; r = nr; g = ng; }
       const l = .299 * r + .587 * g + .114 * b;
       if (sat !== 1) { r = l + (r - l) * sat; g = l + (g - l) * sat; b = l + (b - l) * sat; }
-      if (sa) { const u = l / 255, ws = (1 - u) * (1 - u) * sa, wh = u * u * sa; r += (r1 - r) * ws + (r2 - r) * wh; g += (g1 - g) * ws + (g2 - g) * wh; b += (b1 - b) * ws + (b2 - b) * wh; }
+      if (sa) {
+        const u = l / 255, ws = (1 - u) * (1 - u) * sa, wh = u * u * sa;
+        r += (r1 - r) * ws + (r2 - r) * wh;
+        g += (g1 - g) * ws + (g2 - g) * wh;
+        b += (b1 - b) * ws + (b2 - b) * wh;
+      }
       if (vg) { let t = (2 * (xs[x] + yy) - .15) * 1.1765; t = t < 0 ? 0 : t > 1 ? 1 : t; const m = 1 - vg * t; r *= m; g *= m; b *= m; }
       if (gn) { seed = (seed * 1664525 + 1013904223) >>> 0; const n = ((seed >>> 24) / 255 - .5) * gn; r += n; g += n; b += n; }
       d[i] = r; d[i + 1] = g; d[i + 2] = b;
@@ -83,14 +91,24 @@ function listLayers() {
 }
 function btns() { $('#cp-undo').disabled = !undo.length; $('#cp-redo').disabled = !redo.length; }
 function snap() { undo.push({ i: cur, d: layers[cur].x.getImageData(0, 0, W, H) }); if (undo.length > 12) undo.shift(); redo = []; btns(); }
-function step(from, to) { const e = from.pop(); if (!e) return; to.push({ i: e.i, d: layers[e.i].x.getImageData(0, 0, W, H) }); layers[e.i].x.putImageData(e.d, 0, 0); btns(); paint(); }
+function step(from, to) {
+  const e = from.pop();
+  if (!e) return;
+  to.push({ i: e.i, d: layers[e.i].x.getImageData(0, 0, W, H) });
+  layers[e.i].x.putImageData(e.d, 0, 0);
+  btns(); paint();
+}
 
 const hl = () => st.tool === 'brush' && st.brush === 'hl';
 function composite() {
   cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.fillStyle = st.paper; cx.fillRect(0, 0, W, H);
   layers.forEach((l, i) => {
     if (!l.vis) return; cx.drawImage(l.c, 0, 0);
-    if (i === cur && down && st.tool !== 'eraser') { cx.save(); cx.globalAlpha = st.opacity / 100; if (hl()) cx.globalCompositeOperation = 'multiply'; cx.drawImage(stroke, 0, 0); cx.restore(); }
+    if (i === cur && down && st.tool !== 'eraser') {
+      cx.save(); cx.globalAlpha = st.opacity / 100;
+      if (hl()) cx.globalCompositeOperation = 'multiply';
+      cx.drawImage(stroke, 0, 0); cx.restore();
+    }
   });
 }
 function paint() {
@@ -99,7 +117,14 @@ function paint() {
 }
 const later = () => { raf = raf || requestAnimationFrame(() => { raf = 0; paint(); }); };
 
-function pos(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, p: e.pointerType === 'pen' ? e.pressure || .5 : 1 }; }
+function pos(e) {
+  const r = view.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * W / r.width,
+    y: (e.clientY - r.top) * H / r.height,
+    p: e.pointerType === 'pen' ? e.pressure || .5 : 1
+  };
+}
 function mirrors(x, y) {
   const X = W / 2, Y = H / 2, m = st.sym; let c = [[x, y]];
   if (m === 'mx') c.push([2 * X - x, y]); else if (m === 'my') c.push([x, 2 * Y - y]); else if (m === 'quad') c.push([2 * X - x, y], [x, 2 * Y - y], [2 * X - x, 2 * Y - y]);
@@ -116,7 +141,13 @@ function mirrors(x, y) {
 function stamp(g, x, y, p) {
   const b = st.tool === 'eraser' ? 'pen' : st.brush; let s = st.size * (.4 + .6 * p); if (b === 'hl') s *= 1.7;
   g.fillStyle = st.color; g.globalAlpha = 1;
-  if (b === 'spray') { g.globalAlpha = .55; for (let i = 0; i < s; i++) { const a = Math.random() * 6.2832, r = Math.random() * s; g.fillRect(x + Math.cos(a) * r, y + Math.sin(a) * r, 1.7, 1.7); } }
+  if (b === 'spray') {
+    g.globalAlpha = .55;
+    for (let i = 0; i < s; i++) {
+      const a = Math.random() * 6.2832, r = Math.random() * s;
+      g.fillRect(x + Math.cos(a) * r, y + Math.sin(a) * r, 1.7, 1.7);
+    }
+  }
   else if (b === 'air') {
     const r = s * 1.2, q = g.createRadialGradient(x, y, 0, x, y, r);
     q.addColorStop(0, st.color + '38'); q.addColorStop(1, st.color + '00');
@@ -156,7 +187,12 @@ const isShape = () => ['line', 'rect', 'ellipse'].includes(st.tool);
 function finish(p) {
   if (!down) return; if (isShape()) shape(start, p); else seg(last, p);
   down = false;
-  if (st.tool !== 'eraser') { const l = layers[cur].x; l.save(); l.globalAlpha = st.opacity / 100; if (hl()) l.globalCompositeOperation = 'multiply'; l.drawImage(stroke, 0, 0); l.restore(); }
+  if (st.tool !== 'eraser') {
+    const l = layers[cur].x;
+    l.save(); l.globalAlpha = st.opacity / 100;
+    if (hl()) l.globalCompositeOperation = 'multiply';
+    l.drawImage(stroke, 0, 0); l.restore();
+  }
   sx.clearRect(0, 0, W, H); paint();
 }
 view.addEventListener('pointerdown', (e) => {
@@ -168,7 +204,12 @@ view.addEventListener('pointerdown', (e) => {
 });
 view.addEventListener('pointermove', (e) => {
   if (!down) return; const p = pos(e);
-  if (isShape()) shape(start, p); else { const k = 1 - st.smooth / 100 * .9; sp = { x: sp.x + (p.x - sp.x) * k, y: sp.y + (p.y - sp.y) * k, p: sp.p + (p.p - sp.p) * k }; seg(last, sp); last = sp; }
+  if (isShape()) shape(start, p);
+  else {
+    const k = 1 - st.smooth / 100 * .9;
+    sp = { x: sp.x + (p.x - sp.x) * k, y: sp.y + (p.y - sp.y) * k, p: sp.p + (p.p - sp.p) * k };
+    seg(last, sp); last = sp;
+  }
   later();
 });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => view.addEventListener(n, (e) => finish(pos(e))));
@@ -243,7 +284,10 @@ $('#cp-import').onchange = (e) => {
   im.onerror = () => { URL.revokeObjectURL(u); say('Could not read that image.'); }; im.src = u;
 };
 document.addEventListener('keydown', (e) => {
-  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range') return;
+  if (
+    !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z'
+    || (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range')
+  ) return;
   e.preventDefault(); e.shiftKey ? step(redo, undo) : step(undo, redo);
 });
 

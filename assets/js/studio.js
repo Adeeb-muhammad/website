@@ -1,4 +1,4 @@
-import { DRAFT_KEY, escapeHTML as e, loadArchive, makeSlug, ratingMarkup, safeURL, validateArchive } from './core.js?v=10';
+import { DRAFT_KEY, escapeHTML as e, loadArchive, makeSlug, ratingMarkup, safeURL, validateArchive } from './core.js?v=11';
 
 const $ = selector => document.querySelector(selector);
 const BASE_KEY = 'adeeb-vault-base-v1';
@@ -262,7 +262,10 @@ function importText(text) {
   try { data = JSON.parse(text); } catch { notice('This is not valid JSON. Your current draft is unchanged.', true); return; }
   if (!check(data) || !allowDiscard()) return;
   if (!window.confirm('Replace your local draft with this archive? Your published website will stay unchanged.')) return;
-  archive = data; selectedEntry = null; selectedProject = null; entryForm.hidden = true; projectForm.hidden = true; $('#entry-start').hidden = false; $('#project-start').hidden = false;
+     archive = data;
+   selectedEntry = null; selectedProject = null;
+   entryForm.hidden = true; projectForm.hidden = true;
+   $('#entry-start').hidden = false; $('#project-start').hidden = false;
   saveDraft('Backup imported and validated. Preview it before publishing.'); renderEntries(); renderProjects(); fillProfile();
 }
 $('#import-json').addEventListener('click', () => importText($('#import-text').value));
@@ -281,7 +284,10 @@ async function loadLatest() {
   try {
     const latest = await loadArchive(); archive = structuredClone(latest); published = latest;
     try { localStorage.setItem(BASE_KEY, JSON.stringify(latest)); localStorage.removeItem(DRAFT_KEY); } catch { storageAvailable = false; }
-    formDirty = false; selectedEntry = null; selectedProject = null; entryForm.hidden = true; projectForm.hidden = true; $('#entry-start').hidden = false; $('#project-start').hidden = false;
+         formDirty = false;
+     selectedEntry = null; selectedProject = null;
+     entryForm.hidden = true; projectForm.hidden = true;
+     $('#entry-start').hidden = false; $('#project-start').hidden = false;
     $('#stale-warning').hidden = true; saveDraft('Loaded the latest published archive.'); renderEntries(); renderProjects(); fillProfile();
   } catch { notice('Could not load the published archive. Your local draft is unchanged.', true); }
 }

@@ -1,7 +1,7 @@
 import {
   DRAFT_KEY, archiveFilterParams, archiveStats, escapeHTML as e, loadArchive, normaliseArchiveQuery,
   ratingMarkup, readArchiveFilters, safeURL, selectEntries, validateArchive
-} from './core.js?v=10';
+} from './core.js?v=11';
 
 const $ = selector => document.querySelector(selector);
 let archive;
@@ -72,7 +72,9 @@ function filmCard(entry, index, featured = false) {
     + `${featured && entry.runtime ? `<span>${entry.runtime} MIN</span>` : ''}</div>`
     + `<h3>${e(entry.title)}</h3>`
     + `<div class="card-rating">`
-    + `${entry.status === 'watchlist' ? '<span class="unrated">WAITING FOR THE RIGHT EVENING</span>' : ratingMarkup(entry.rating, { sample: entry.isSample, favourite: entry.favourite })}`
+    + `${entry.status === 'watchlist'
+      ? '<span class="unrated">WAITING FOR THE RIGHT EVENING</span>'
+      : ratingMarkup(entry.rating, { sample: entry.isSample, favourite: entry.favourite })}`
     + `</div>`
     + `${featured
       ? `<p>${e(entry.review || 'Sometimes a rating says enough.')}</p><span class="text-link card-inspect">INSPECT ENTRY <span>↗</span></span>`
@@ -271,13 +273,22 @@ function openEntry(id) {
   const entry = archive.entries.find(x => x.id === id);
   if (!entry) { location.hash = '#films'; toast('That record is not in the archive.'); return; }
   const art = safeURL(entry.image || entry.poster, { image: true });
-  const watchedDate = entry.watchedOn ? new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${entry.watchedOn}T12:00:00Z`)) : '';
+  const watchedDate = entry.watchedOn
+    ? new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+        .format(new Date(`${entry.watchedOn}T12:00:00Z`))
+    : '';
   $('#entry-details').innerHTML = `<div class="dialog-art poster-tone-2${art ? ' has-image' : ''}">`
     + `<span class="poster-type poster-fallback" aria-hidden="true">${e(entry.title)}</span>`
     + `${art ? `<img src="${e(art)}" alt="${e(entry.title)} artwork" width="512" height="512">` : ''}`
     + `<span class="micro">REC / ${e(entry.id.toUpperCase())}</span></div>`
     + `<div class="dialog-copy"><p class="eyebrow">`
-    + `${entry.isSample ? 'STARTER ENTRY / SAMPLE RATING' : entry.status === 'watchlist' ? 'ON THE WATCHLIST' : entry.status === 'watching' ? 'CURRENTLY WATCHING' : 'FROM MY ARCHIVE'}`
+    + `${entry.isSample
+      ? 'STARTER ENTRY / SAMPLE RATING'
+      : entry.status === 'watchlist'
+        ? 'ON THE WATCHLIST'
+        : entry.status === 'watching'
+          ? 'CURRENTLY WATCHING'
+          : 'FROM MY ARCHIVE'}`
     + `</p>`
     + `<h2 id="entry-title">${e(entry.title)}</h2>`
     + `<p class="dialog-subtitle">${entry.year}${entry.runtime ? ` · ${entry.runtime} MIN` : ''}${entry.director ? ` · ${e(entry.director)}` : ''}</p>`

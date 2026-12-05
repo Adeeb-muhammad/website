@@ -45,7 +45,11 @@ export function createImagePDF(images, { size = 'a4', orientation = 'auto', marg
     append(ascii('\nendobj\n'));
   });
   const xref = length;
-  append(ascii(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map(n => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`));
+     append(ascii(
+     `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+     + `${offsets.slice(1).map(n => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}`
+     + `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+   ));
   const result = new Uint8Array(length);
   let offset = 0;
   for (const part of parts) { result.set(part, offset); offset += part.length; }
@@ -64,7 +68,15 @@ export function analyzeLinks(text) {
       if (!url.hostname || (!url.hostname.includes('.') && url.hostname !== 'localhost' && !url.hostname.includes(':'))) throw new Error('Enter a complete website address.');
       const key = new URL(url.href); key.hash = '';
       const duplicate = seen.has(key.href); seen.add(key.href);
-      return { raw, url: url.href, duplicate, state: 'valid', message: duplicate ? 'Duplicate page URL.' : explicit ? 'Valid URL. Availability not checked.' : 'Added https://. Availability not checked.' };
+      return {
+     raw, url: url.href, duplicate,
+     state: 'valid',
+     message: duplicate
+       ? 'Duplicate page URL.'
+       : explicit
+         ? 'Valid URL. Availability not checked.'
+         : 'Added https://. Availability not checked.'
+   };
     } catch (error) {
       return { raw, url: '', duplicate: false, state: 'invalid', message: error.message || 'Invalid URL.' };
     }
@@ -81,27 +93,50 @@ export function classifyHTTP(status) {
 
 export function linksCSV(rows) {
   const cell = value => '"' + String(value).replace(/^[=+@-]/, "'$&").replace(/"/g, '""') + '"';
-  return [['URL', 'Result', 'Details', 'Duplicate'], ...rows.map(r => [r.url || r.raw, r.state, r.message, r.duplicate ? 'Yes' : 'No'])].map(r => r.map(cell).join(',')).join('\r\n');
+     return [['URL', 'Result', 'Details', 'Duplicate'], ...rows.map(r => [r.url || r.raw, r.state, r.message, r.duplicate ? 'Yes' : 'No'])]
+     .map(r => r.map(cell).join(',')).join('\r\n');
 }
 
 export function validateNotebook(data) {
-  if (!data || data.kind !== 'adeeb-vault-notebook' || ![1, 2].includes(data.version) || typeof data.title !== 'string' || data.title.length > 120) throw new Error('This is not a supported Vault notebook backup.');
+     if (
+     !data || data.kind !== 'adeeb-vault-notebook'
+     || ![1, 2].includes(data.version)
+     || typeof data.title !== 'string' || data.title.length > 120
+   ) throw new Error('This is not a supported Vault notebook backup.');
   const pages = data.version === 1 ? [data] : data.pages;
-  if (!Array.isArray(pages) || !pages.length || pages.length > 20 || (data.version === 2 && (!Number.isInteger(data.activePage) || data.activePage < 0 || data.activePage >= pages.length))) throw new Error('A notebook must have 1 to 20 pages and a valid selected page.');
+     if (
+     !Array.isArray(pages) || !pages.length || pages.length > 20
+     || (data.version === 2 && (!Number.isInteger(data.activePage) || data.activePage < 0 || data.activePage >= pages.length))
+   ) throw new Error('A notebook must have 1 to 20 pages and a valid selected page.');
   let count = 0;
   let textLength = 0;
   for (const page of pages) {
-    if (!page || (data.version === 2 && (typeof page.title !== 'string' || page.title.length > 120)) || typeof page.text !== 'string' || page.text.length > 100000 || !Array.isArray(page.strokes) || page.strokes.length > 1000) throw new Error('The backup contains an invalid page.');
+         if (
+       !page
+       || (data.version === 2 && (typeof page.title !== 'string' || page.title.length > 120))
+       || typeof page.text !== 'string' || page.text.length > 100000
+       || !Array.isArray(page.strokes) || page.strokes.length > 1000
+     ) throw new Error('The backup contains an invalid page.');
     if (page.orientation !== undefined && !['portrait', 'landscape'].includes(page.orientation)) throw new Error('Invalid page orientation.');
     const [pageWidth, pageHeight] = page.orientation === 'portrait' ? [900, 1400] : [1400, 900];
     textLength += page.text.length;
     if (textLength > 200000) throw new Error('The notebook text is too large.');
     let pageCount = 0;
     for (const stroke of page.strokes) {
-      if (!stroke || typeof stroke.erase !== 'boolean' || !/^#[0-9a-f]{6}$/i.test(stroke.color) || !Number.isFinite(stroke.width) || stroke.width < 1 || stroke.width > 60 || !Array.isArray(stroke.points) || !stroke.points.length) throw new Error('The backup contains an invalid drawing.');
+             if (
+         !stroke || typeof stroke.erase !== 'boolean'
+         || !/^#[0-9a-f]{6}$/i.test(stroke.color)
+         || !Number.isFinite(stroke.width) || stroke.width < 1 || stroke.width > 60
+         || !Array.isArray(stroke.points) || !stroke.points.length
+       ) throw new Error('The backup contains an invalid drawing.');
       count += stroke.points.length;
       pageCount += stroke.points.length;
-      if (pageCount > 60000 || count > 120000 || !stroke.points.every(p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[0] >= 0 && p[0] <= pageWidth && p[1] >= 0 && p[1] <= pageHeight)) throw new Error('The drawing is too large or contains invalid points.');
+             if (
+         pageCount > 60000 || count > 120000
+         || !stroke.points.every(p => Array.isArray(p) && p.length === 2
+           && Number.isFinite(p[0]) && Number.isFinite(p[1])
+           && p[0] >= 0 && p[0] <= pageWidth && p[1] >= 0 && p[1] <= pageHeight)
+       ) throw new Error('The drawing is too large or contains invalid points.');
     }
   }
   return data;

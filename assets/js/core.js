@@ -31,9 +31,14 @@ export function validateArchive(data) {
     const projectIds = new Set();
     for (const project of data.projects) {
     if (!project || typeof project !== 'object' || typeof project.name !== 'string' || !project.name.trim()) { errors.push('Each project needs a name.'); continue; }
-    if (typeof project.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(project.id) || projectIds.has(project.id)) errors.push(`Project ${project.name}: IDs must be unique lowercase slugs.`);
+    if (
+      typeof project.id !== 'string'
+      || !/^[a-z0-9][a-z0-9-]*$/.test(project.id)
+      || projectIds.has(project.id)
+    ) errors.push(`Project ${project.name}: IDs must be unique lowercase slugs.`);
     projectIds.add(project.id);
-    for (const key of ['category', 'status', 'description', 'note', 'url', 'linkLabel', 'visual']) if (typeof project[key] !== 'string') errors.push(`Project ${project.name}: ${key} must be text.`);
+    for (const key of ['category', 'status', 'description', 'note', 'url', 'linkLabel', 'visual'])
+      if (typeof project[key] !== 'string') errors.push(`Project ${project.name}: ${key} must be text.`);
     if (!Array.isArray(project.tags) || project.tags.some(x => typeof x !== 'string')) errors.push(`Project ${project.name}: tags must be text values.`);
     if (project.url && !safeURL(project.url)) errors.push(`Project ${project.name}: use a valid HTTPS link.`);
     }
