@@ -1,4 +1,5 @@
 import { DRAFT_KEY, escapeHTML as e, loadArchive, makeSlug, ratingMarkup, safeURL, validateArchive } from './core.js?v=11';
+import { copyText } from './clipboard.js?v=1';
 
 const $ = selector => document.querySelector(selector);
 const BASE_KEY = 'adeeb-vault-base-v1';
@@ -243,17 +244,9 @@ function download() {
 $('#download-top').addEventListener('click', download); $('#download-json').addEventListener('click', download);
 $('#copy-json').addEventListener('click', async () => {
   const text = exportText(); if (!text) return;
-  try {
-    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
-    else {
-      const field = document.createElement('textarea');
-      field.value = text; field.style.cssText = 'position:fixed;opacity:0';
-      document.body.append(field); field.select();
-      const result = document.execCommand('copy'); field.remove();
-      if (!result) throw new Error('Clipboard unavailable');
-    }
-    notice('Archive JSON copied. Open your GitHub file, replace its contents, then commit your changes.');
-  } catch { notice('Clipboard access is unavailable. Download the archive instead.', true); }
+  const copied = await copyText(text);
+  if (copied) notice('Archive JSON copied. Open your GitHub file, replace its contents, then commit your changes.');
+  else notice('Clipboard access is unavailable. Download the archive instead.', true);
 });
 
 function importText(text) {

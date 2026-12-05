@@ -49,3 +49,5 @@ Posters are stored locally; the artwork remains the property of its respective r
 - `dhurandhar-2025-poster.webp` — *Dhurandhar* (2025), official promotional poster credited to @officialjiostudios via [Filmibeat](https://www.filmibeat.com/bollywood/movies/dhurandhar/photos.html).
 
 - `dhurandhar-the-revenge-2026-poster.webp` — *Dhurandhar: The Revenge* (2026), first-look promotional poster shared by Ranveer Singh and credited to @officialjiostudios, via [Aaj Tak](https://www.aajtak.in/visualstories/entertainment/ranveer-singh-intense-look-new-poster-out-ahead-of-dhurandhar-the-revenge-teaser-tmovh-273693-03-02-2026).
+
+- `jailer-2-poster.webp` — *Jailer 2* (2026), promotional poster (Rajinikanth as Muthuvel Pandian) sourced from [ACMODASI](https://www.acmodasi.in/amdb/movie/1234139-jailer-2-2026/images); artwork property of its original rightsholders (Sun Pictures).
