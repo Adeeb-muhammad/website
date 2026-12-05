@@ -1,7 +1,7 @@
-import { createImagePDF, analyzeLinks, classifyHTTP, linksCSV, safeFilename, readTar, loadScript, CONVERSION_LIMITS } from './tools-core.js?v=5';
-import { initNotebook } from './notebook.js?v=8';
+import { createImagePDF, analyzeLinks, classifyHTTP, linksCSV, safeFilename, readTar, loadScript, CONVERSION_LIMITS } from './tools-core.js?v=6';
+import { initNotebook } from './notebook.js?v=9';
 import { unixTimestampDate } from './time-core.js?v=1';
-import { escapeHTML as e } from './core.js?v=9';
+import { escapeHTML as e } from './core.js?v=11';
 import { csvToObjects, jsonToCSV } from './csv-core.js?v=1';
 import { countLines } from './text-core.js?v=1';
 import { decodeBase64, jsonToXML } from './convert-core.js?v=1';
@@ -41,7 +41,10 @@ async function confirmChange(message) {
 }
 
 function routeTool(focus = false) {
-  const key = ['images', 'image-convert', 'image-compress', 'markdown', 'notes', 'links', 'text', 'units', 'color', 'timestamp', 'file-convert'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'images';
+  const key = [
+    'images', 'image-convert', 'image-compress', 'markdown', 'notes',
+    'links', 'text', 'units', 'color', 'timestamp', 'file-convert'
+  ].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'images';
   for (const panel of document.querySelectorAll('.tool-panel')) panel.hidden = panel.id !== `tool-${key}`;
   for (const link of document.querySelectorAll('.tool-switcher a')) {
     if (link.hash === (key === 'notes' ? '#notes' : '#utilities')) link.setAttribute('aria-current', 'page');
@@ -63,7 +66,17 @@ const images = [];
 let imageBusy = false;
 let originalBytes = 0;
 function renderImages(focusIndex = -1) {
-  $('#image-list').innerHTML = images.map((image, i) => `<li draggable="true" data-image-row="${i}"><img src="${image.preview}" alt="Page ${i + 1} preview"><div class="image-info"><strong>${e(image.name)}</strong><span>PAGE ${String(i + 1).padStart(2, '0')} · ${image.width} × ${image.height}</span></div><div class="image-actions"><button type="button" data-image="up" data-index="${i}" aria-label="Move page ${i + 1} up" ${i === 0 || imageBusy ? 'disabled' : ''}>↑</button><button type="button" data-image="down" data-index="${i}" aria-label="Move page ${i + 1} down" ${i === images.length - 1 || imageBusy ? 'disabled' : ''}>↓</button><button type="button" data-image="rotate" data-index="${i}" aria-label="Rotate page ${i + 1} clockwise">↻</button><button type="button" data-image="remove" data-index="${i}" aria-label="Remove page ${i + 1}" ${imageBusy ? 'disabled' : ''}>×</button></div></li>`).join('');
+  $('#image-list').innerHTML = images.map((image, i) =>
+    `<li draggable="true" data-image-row="${i}"><img src="${image.preview}" alt="Page ${i + 1} preview">`
+    + `<div class="image-info"><strong>${e(image.name)}</strong>`
+    + `<span>PAGE ${String(i + 1).padStart(2, '0')} · ${image.width} × ${image.height}</span></div>`
+    + `<div class="image-actions">`
+    + `<button type="button" data-image="up" data-index="${i}" aria-label="Move page ${i + 1} up" ${i === 0 || imageBusy ? 'disabled' : ''}>↑</button>`
+    + `<button type="button" data-image="down" data-index="${i}" aria-label="Move page ${i + 1} down" ${i === images.length - 1 || imageBusy ? 'disabled' : ''}>↓</button>`
+    + `<button type="button" data-image="rotate" data-index="${i}" aria-label="Rotate page ${i + 1} clockwise">↻</button>`
+    + `<button type="button" data-image="remove" data-index="${i}" aria-label="Remove page ${i + 1}" ${imageBusy ? 'disabled' : ''}>×</button>`
+    + `</div></li>`
+  ).join('');
   $('#images-empty').hidden = images.length > 0;
   const preview = $('#image-preview');
   if (images.length) {
@@ -74,7 +87,11 @@ function renderImages(focusIndex = -1) {
     preview.style.padding = (Number($('#image-margin').value) / pageWidth * 100) + '%';
     preview.innerHTML = '<img src="' + first.preview + '" alt="Preview of PDF page 1">';
     $('#image-preview-count').textContent = 'Page 1 of ' + images.length;
-  } else { preview.style.aspectRatio = '595.28 / 841.89'; preview.style.padding = '7%'; preview.innerHTML = '<p class="preview-placeholder">Add an image to preview your PDF page.</p>'; $('#image-preview-count').textContent = 'No pages yet'; }
+  } else {
+    preview.style.aspectRatio = '595.28 / 841.89'; preview.style.padding = '7%';
+    preview.innerHTML = '<p class="preview-placeholder">Add an image to preview your PDF page.</p>';
+    $('#image-preview-count').textContent = 'No pages yet';
+  }
   $('#image-export').disabled = imageBusy || !images.length;
   $('#image-clear').disabled = imageBusy || !images.length;
   $('#image-files').disabled = imageBusy;
@@ -98,7 +115,11 @@ async function convertImage(file, rotation = 0, quality = .88) {
     ctx.drawImage(img, -sourceWidth / 2, -sourceHeight / 2, sourceWidth, sourceHeight); ctx.restore();
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
     if (!blob) throw new Error(`${file.name}: could not convert this image.`);
-    return { name: file.name, sourceFile: file, originalSize: file.size, rotation: turns, width: canvas.width, height: canvas.height, bytes: new Uint8Array(await blob.arrayBuffer()), preview: URL.createObjectURL(blob) };
+    return {
+      name: file.name, sourceFile: file, originalSize: file.size, rotation: turns,
+      width: canvas.width, height: canvas.height,
+      bytes: new Uint8Array(await blob.arrayBuffer()), preview: URL.createObjectURL(blob)
+    };
   } finally { URL.revokeObjectURL(url); }
 }
 
@@ -114,7 +135,13 @@ async function addImages(files) {
     catch (error) { errors.push(error.message); }
   }
   imageBusy = false; $('#image-files').value = ''; renderImages();
-  setStatus('#image-status', `${added} image${added === 1 ? '' : 's'} added. ${images.length} page${images.length === 1 ? '' : 's'} ready.${errors.length ? ` ${errors.join(' ')}` : ' Adjust the order, then download your PDF.'}`, errors.length > 0);
+  setStatus(
+    '#image-status',
+    `${added} image${added === 1 ? '' : 's'} added. `
+      + `${images.length} page${images.length === 1 ? '' : 's'} ready.`
+      + `${errors.length ? ` ${errors.join(' ')}` : ' Adjust the order, then download your PDF.'}`,
+    errors.length > 0
+  );
 }
 $('#image-files').addEventListener('change', event => addImages([...event.target.files]));
 const drop = $('#image-drop');
@@ -129,16 +156,46 @@ $('#image-list').addEventListener('click', async event => {
   const button = event.target.closest('[data-image]');
   if (!button || imageBusy) return;
   const index = Number(button.dataset.index), action = button.dataset.image;
-  if (action === 'rotate') { const image = images[index]; imageBusy = true; renderImages(); try { const updated = await convertImage(image.sourceFile, image.rotation + 90, Number($('#image-quality').value) / 100); URL.revokeObjectURL(image.preview); Object.assign(image, updated, { originalSize: image.originalSize }); } catch (error) { setStatus('#image-status', error.message, true); } finally { imageBusy = false; renderImages(index); } return; }
+  if (action === 'rotate') {
+    const image = images[index];
+    imageBusy = true; renderImages();
+    try {
+      const updated = await convertImage(image.sourceFile, image.rotation + 90, Number($('#image-quality').value) / 100);
+      URL.revokeObjectURL(image.preview);
+      Object.assign(image, updated, { originalSize: image.originalSize });
+    } catch (error) { setStatus('#image-status', error.message, true); }
+    finally { imageBusy = false; renderImages(index); }
+    return;
+  }
   if (action === 'remove') { const [image] = images.splice(index, 1); originalBytes -= image.originalSize; URL.revokeObjectURL(image.preview); }
-  else { const target = action === 'up' ? index - 1 : index + 1; if (target < 0 || target >= images.length) return; [images[index], images[target]] = [images[target], images[index]]; }
+  else {
+    const target = action === 'up' ? index - 1 : index + 1;
+    if (target < 0 || target >= images.length) return;
+    [images[index], images[target]] = [images[target], images[index]];
+  }
   renderImages(Math.min(action === 'up' ? index - 1 : action === 'down' ? index + 1 : index, images.length - 1));
   if (!images.length) $('#image-files').focus();
 });
 let draggedImageIndex = -1;
-$('#image-list').addEventListener('dragstart', event => { const row = event.target.closest('[data-image-row]'); if (!row || imageBusy) return; draggedImageIndex = Number(row.dataset.imageRow); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(draggedImageIndex)); });
+$('#image-list').addEventListener('dragstart', event => {
+  const row = event.target.closest('[data-image-row]');
+  if (!row || imageBusy) return;
+  draggedImageIndex = Number(row.dataset.imageRow);
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', String(draggedImageIndex));
+});
 $('#image-list').addEventListener('dragover', event => { if (event.target.closest('[data-image-row]')) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } });
-$('#image-list').addEventListener('drop', event => { const row = event.target.closest('[data-image-row]'); if (!row || imageBusy) return; event.preventDefault(); const from = draggedImageIndex, to = Number(row.dataset.imageRow); draggedImageIndex = -1; if (from < 0 || from >= images.length || to < 0 || to >= images.length || from === to) return; const moved = images.splice(from, 1)[0]; images.splice(to, 0, moved); renderImages(to); });
+$('#image-list').addEventListener('drop', event => {
+  const row = event.target.closest('[data-image-row]');
+  if (!row || imageBusy) return;
+  event.preventDefault();
+  const from = draggedImageIndex, to = Number(row.dataset.imageRow);
+  draggedImageIndex = -1;
+  if (from < 0 || from >= images.length || to < 0 || to >= images.length || from === to) return;
+  const moved = images.splice(from, 1)[0];
+  images.splice(to, 0, moved);
+  renderImages(to);
+});
 $('#image-clear').addEventListener('click', () => {
   if (imageBusy) return;
   images.forEach(image => URL.revokeObjectURL(image.preview)); images.length = 0; originalBytes = 0;
@@ -174,7 +231,10 @@ function initImageBatch(prefix, mode) {
   const sizeSelect = document.querySelector('#' + prefix + '-size');
   quality.addEventListener('input', () => qualityValue.textContent = quality.value + '%');
   function render() {
-    list.innerHTML = files.map((f, i) => '<li><img src="' + f.preview + '" alt=""><div class="image-info"><strong>' + e(f.name) + '</strong><span>' + (f.size / 1024).toFixed(1) + ' KB · ' + f.width + ' × ' + f.height + '</span></div><div class="image-actions"><button type="button" data-remove="' + i + '" aria-label="Remove image"' + (busy ? ' disabled' : '') + '>×</button></div></li>').join('');
+    list.innerHTML = files.map((f, i) => '<li><img src="' + f.preview + '" alt=""><div class="image-info"><strong>'
+      + e(f.name) + '</strong><span>' + (f.size / 1024).toFixed(1) + ' KB · ' + f.width + ' × ' + f.height
+      + '</span></div><div class="image-actions"><button type="button" data-remove="' + i
+      + '" aria-label="Remove image"' + (busy ? ' disabled' : '') + '>×</button></div></li>').join('');
     run.disabled = clear.disabled = busy || !files.length;
     input.disabled = quality.disabled = formatSelect.disabled = sizeSelect.disabled = busy;
   }
@@ -184,9 +244,20 @@ function initImageBatch(prefix, mode) {
     const errors = [];
     for (const file of selected) {
       if (files.length >= 20) { errors.push('Maximum 20 images per batch.'); break; }
-      if (file.size > 15 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { errors.push(file.name + ': use JPG, PNG, or WebP up to 15 MB.'); continue; }
+      if (file.size > 15 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        errors.push(file.name + ': use JPG, PNG, or WebP up to 15 MB.');
+        continue;
+      }
       const url = URL.createObjectURL(file);
-      try { const img = new Image(); await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; }); if (img.naturalWidth * img.naturalHeight > 40000000) throw new Error('Maximum 40 megapixels.'); files.push({ file, name: file.name, size: file.size, width: img.naturalWidth, height: img.naturalHeight, preview: URL.createObjectURL(file) }); }
+      try {
+        const img = new Image();
+        await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
+        if (img.naturalWidth * img.naturalHeight > 40000000) throw new Error('Maximum 40 megapixels.');
+        files.push({
+          file, name: file.name, size: file.size, width: img.naturalWidth,
+          height: img.naturalHeight, preview: URL.createObjectURL(file)
+        });
+      }
       catch (err) { errors.push(file.name + ': could not read image. ' + (err.message || '')); }
       finally { URL.revokeObjectURL(url); }
     }
@@ -198,8 +269,20 @@ function initImageBatch(prefix, mode) {
   ['dragover', 'dragenter'].forEach(type => drop.addEventListener(type, ev => { ev.preventDefault(); drop.classList.add('is-dragging'); }));
   ['dragleave', 'drop'].forEach(type => drop.addEventListener(type, ev => { ev.preventDefault(); drop.classList.remove('is-dragging'); }));
   drop.addEventListener('drop', ev => { if (!busy) add([...ev.dataTransfer.files]); });
-  list.addEventListener('click', ev => { if (busy) return; const btn = ev.target.closest('[data-remove]'); if (!btn) return; const gone = files.splice(Number(btn.dataset.remove), 1)[0]; if (gone) URL.revokeObjectURL(gone.preview); render(); });
-  clear.addEventListener('click', () => { if (busy) return; files.forEach(f => URL.revokeObjectURL(f.preview)); files.length = 0; render(); setStatus(status, 'Image list cleared.'); });
+  list.addEventListener('click', ev => {
+    if (busy) return;
+    const btn = ev.target.closest('[data-remove]');
+    if (!btn) return;
+    const gone = files.splice(Number(btn.dataset.remove), 1)[0];
+    if (gone) URL.revokeObjectURL(gone.preview);
+    render();
+  });
+  clear.addEventListener('click', () => {
+    if (busy) return;
+    files.forEach(f => URL.revokeObjectURL(f.preview));
+    files.length = 0; render();
+    setStatus(status, 'Image list cleared.');
+  });
   run.addEventListener('click', async () => {
     if (!files.length || busy) return;
     busy = true; render();
@@ -216,16 +299,25 @@ function initImageBatch(prefix, mode) {
         try {
           const img = new Image(); await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
           const edge = max === 'original' ? Infinity : Number(max); const ratio = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
-          const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio)); canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
           const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas is unavailable.');
           if (format === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); } ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const blob = await new Promise(resolve => canvas.toBlob(resolve, format, q)); if (!blob || blob.type !== format) throw new Error('This browser cannot export ' + ext.toUpperCase() + '.');
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, format, q));
+          if (!blob || blob.type !== format) throw new Error('This browser cannot export ' + ext.toUpperCase() + '.');
           let base = item.name; const dot = base.lastIndexOf('.'); if (dot > 0) base = base.slice(0, dot);
           download(blob, safeFilename(base, 'image') + '-' + (mode === 'compress' ? 'compressed' : 'converted') + '.' + ext, blob.type); done++; outputTotal += blob.size;
         } catch (err) { failures.push(item.name + ': ' + (err.message || 'Conversion failed.')); } finally { URL.revokeObjectURL(url); }
       }
       const skipped = failures.length ? ' Not converted: ' + failures.join(' ') : '';
-      if (done) { const delta = inputTotal - outputTotal; setStatus(status, done + ' file(s) processed. Total: ' + (inputTotal / 1024).toFixed(1) + ' KB → ' + (outputTotal / 1024).toFixed(1) + ' KB. ' + (delta >= 0 ? Math.round(delta / inputTotal * 100) + '% smaller overall.' : 'Output is larger; try WebP or lower quality.') + skipped, failures.length > 0); }
+      if (done) {
+        const delta = inputTotal - outputTotal;
+        setStatus(status, done + ' file(s) processed. Total: ' + (inputTotal / 1024).toFixed(1) + ' KB → '
+          + (outputTotal / 1024).toFixed(1) + ' KB. '
+          + (delta >= 0 ? Math.round(delta / inputTotal * 100) + '% smaller overall.' : 'Output is larger; try WebP or lower quality.')
+          + skipped, failures.length > 0);
+      }
       else if (failures.length) setStatus(status, failures.join(' '), true);
     } finally { busy = false; render(); }
   });
@@ -238,7 +330,11 @@ const parser = window.markdownit?.({ html: false, linkify: false, typographer: f
 if (parser) {
   parser.renderer.rules.image = (tokens, i) => `<span class="markdown-image-note">[Image omitted: ${e(tokens[i].content || 'image')}]</span>`;
   const linkOpen = parser.renderer.rules.link_open || ((tokens, i, options, env, self) => self.renderToken(tokens, i, options));
-  parser.renderer.rules.link_open = (tokens, i, options, env, self) => { tokens[i].attrSet('target', '_blank'); tokens[i].attrSet('rel', 'noopener noreferrer'); return linkOpen(tokens, i, options, env, self); };
+  parser.renderer.rules.link_open = (tokens, i, options, env, self) => {
+    tokens[i].attrSet('target', '_blank');
+    tokens[i].attrSet('rel', 'noopener noreferrer');
+    return linkOpen(tokens, i, options, env, self);
+  };
 }
 const printDocument = document.createElement('article'); printDocument.id = 'print-document'; printDocument.className = 'document-preview'; document.body.append(printDocument);
 function renderMarkdown() {
@@ -267,10 +363,17 @@ $('#markdown-file').addEventListener('change', async event => {
 $('#markdown-example').addEventListener('click', async () => {
   if ($('#markdown-input').value.trim() && !await confirmChange('Loading the example replaces the current Markdown draft. Save it as .md first if you want to keep it.')) return;
   $('#markdown-title').value = '';
-  $('#markdown-input').value = '# A page worth keeping\n\nA little space for **an idea**, a plan, or a few notes.\n\n## The plan\n\n1. Make something small.\n2. Give it a little care.\n3. Share it.\n\n> A first draft is a place to begin.\n\n| Task | Status |\n| --- | --- |\n| Write | In progress |\n| Export | Up next |\n\n```js\nconst nextStep = "Keep going";\n```\n';
+  $('#markdown-input').value = '# A page worth keeping\n\nA little space for **an idea**, a plan, or a few notes.\n\n'
+    + '## The plan\n\n1. Make something small.\n2. Give it a little care.\n3. Share it.\n\n'
+    + '> A first draft is a place to begin.\n\n| Task | Status |\n| --- | --- |\n'
+    + '| Write | In progress |\n| Export | Up next |\n\n```js\nconst nextStep = "Keep going";\n```\n';
   renderMarkdown(); setStatus('#markdown-status', 'Example loaded. Edit anything, then print or save as PDF.');
 });
-$('#markdown-download').addEventListener('click', () => download($('#markdown-input').value, `${safeFilename($('#markdown-title').value, 'my-notes')}.md`, 'text/markdown;charset=utf-8'));
+$('#markdown-download').addEventListener('click', () => download(
+  $('#markdown-input').value,
+  `${safeFilename($('#markdown-title').value, 'my-notes')}.md`,
+  'text/markdown;charset=utf-8'
+));
 $('#markdown-print').addEventListener('click', () => {
   clearTimeout(markdownTimer); renderMarkdown();
   if ($('#markdown-print').disabled) return;
@@ -286,9 +389,20 @@ initNotebook({ download, confirmChange });
 // A blocked cross-origin fetch cannot tell us whether a website is down.
 // Report it as unverified; never turn a browser restriction into a false 404.
 let linkRows = [], checkController = null;
-const stateLabels = { valid: 'VALID URL', invalid: 'INVALID', available: 'RESPONDING', unavailable: 'UNAVAILABLE', restricted: 'RESTRICTED', error: 'SERVER ERROR', unverified: 'UNVERIFIED', checking: 'CHECKING' };
+const stateLabels = {
+  valid: 'VALID URL', invalid: 'INVALID', available: 'RESPONDING', unavailable: 'UNAVAILABLE',
+  restricted: 'RESTRICTED', error: 'SERVER ERROR', unverified: 'UNVERIFIED', checking: 'CHECKING'
+};
 function renderLinks() {
-  $('#link-results').innerHTML = linkRows.map(row => `<li><div class="result-url"><span class="result-badge" data-state="${row.state}">${stateLabels[row.state]}</span>${e(row.raw)}</div><p class="result-detail">${e(row.message)}${row.duplicate && !row.message.startsWith('Duplicate') ? ' Duplicate page URL.' : ''}</p>${row.url ? `<a class="result-open" href="${e(row.url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Open ${e(row.url)} for a manual check">OPEN ↗</a>` : ''}</li>`).join('');
+  $('#link-results').innerHTML = linkRows.map(row =>
+    `<li><div class="result-url"><span class="result-badge" data-state="${row.state}">${stateLabels[row.state]}</span>${e(row.raw)}</div>`
+    + `<p class="result-detail">${e(row.message)}${row.duplicate && !row.message.startsWith('Duplicate') ? ' Duplicate page URL.' : ''}</p>`
+    + `${row.url
+      ? `<a class="result-open" href="${e(row.url)}" target="_blank" rel="noopener noreferrer"`
+        + ` referrerpolicy="no-referrer" aria-label="Open ${e(row.url)} for a manual check">OPEN ↗</a>`
+      : ''}`
+    + `</li>`
+  ).join('');
   $('#links-check').disabled = !!checkController || !linkRows.some(r => r.url);
   $('#links-export').disabled = !!checkController || !linkRows.length;
 }
@@ -296,7 +410,11 @@ function analyze() {
   const raw = $('#links-input').value;
   linkRows = analyzeLinks(raw); renderLinks();
   const count = raw.split(/\r?\n/).filter(l => l.trim()).length;
-  setStatus('#links-status', linkRows.length ? `${linkRows.length} link${linkRows.length === 1 ? '' : 's'} · ${linkRows.filter(r => r.state === 'invalid').length} invalid · ${linkRows.filter(r => r.duplicate).length} duplicate${linkRows.filter(r => r.duplicate).length === 1 ? '' : 's'}.${count > 50 ? ' Only the first 50 links were analyzed.' : ''} Availability has not been checked.` : 'Paste at least one website address, one per line.');
+  setStatus('#links-status', linkRows.length
+    ? `${linkRows.length} link${linkRows.length === 1 ? '' : 's'} · ${linkRows.filter(r => r.state === 'invalid').length} invalid · `
+      + `${linkRows.filter(r => r.duplicate).length} duplicate${linkRows.filter(r => r.duplicate).length === 1 ? '' : 's'}.`
+      + `${count > 50 ? ' Only the first 50 links were analyzed.' : ''} Availability has not been checked.`
+    : 'Paste at least one website address, one per line.');
 }
 $('#links-analyze').addEventListener('click', analyze);
 $('#links-input').addEventListener('input', () => {
@@ -304,7 +422,9 @@ $('#links-input').addEventListener('input', () => {
   setStatus('#links-status', 'Links changed. Choose Analyze links to refresh the results.');
 });
 async function checkLink(row, signal) {
-  if (location.protocol === 'https:' && new URL(row.url).protocol === 'http:') return { state: 'unverified', message: 'This HTTPS page cannot verify an insecure HTTP address. Open it manually.' };
+  if (location.protocol === 'https:' && new URL(row.url).protocol === 'http:') {
+    return { state: 'unverified', message: 'This HTTPS page cannot verify an insecure HTTP address. Open it manually.' };
+  }
   const controller = new AbortController();
   const stop = () => controller.abort(); signal.addEventListener('abort', stop, { once: true });
   const timer = setTimeout(() => controller.abort(), 7000);
@@ -316,7 +436,14 @@ async function checkLink(row, signal) {
     response.body?.cancel().catch(() => {});
     return classifyHTTP(response.status);
   } catch {
-    return { state: 'unverified', message: signal.aborted ? 'Check stopped. Open manually or try again.' : controller.signal.aborted ? 'Timed out. Open manually to check availability.' : 'Could not verify: the browser could not read a response (site policy or a network error). Open manually.' };
+    return {
+      state: 'unverified',
+      message: signal.aborted
+        ? 'Check stopped. Open manually or try again.'
+        : controller.signal.aborted
+          ? 'Timed out. Open manually to check availability.'
+          : 'Could not verify: the browser could not read a response (site policy or a network error). Open manually.'
+    };
   } finally { clearTimeout(timer); signal.removeEventListener('abort', stop); }
 }
 $('#links-check').addEventListener('click', async () => {
@@ -333,13 +460,18 @@ $('#links-check').addEventListener('click', async () => {
       const result = await checkLink(row, controller.signal);
       for (const match of rows) { if (match.url) { const u = new URL(match.url); u.hash = ''; if (u.href === url) Object.assign(match, result); } }
       completed++;
-      if (linkRows === rows) { renderLinks(); setStatus('#links-status', `Checked ${completed} of ${unique.length} unique pages. Browser restrictions will appear as unverified.`); }
+      if (linkRows === rows) {
+        renderLinks();
+        setStatus('#links-status', `Checked ${completed} of ${unique.length} unique pages. Browser restrictions will appear as unverified.`);
+      }
     }
   };
   try { await Promise.all(Array.from({ length: Math.min(4, unique.length) }, worker)); }
   finally {
     checkController = null; $('#links-analyze').disabled = false; $('#links-stop').hidden = true; renderLinks();
-    if (linkRows === rows) setStatus('#links-status', `${controller.signal.aborted ? 'Checking stopped.' : 'Checks finished.'} ${completed} of ${unique.length} unique pages attempted. Unverified results need a manual check.`);
+    if (linkRows === rows) setStatus('#links-status',
+      `${controller.signal.aborted ? 'Checking stopped.' : 'Checks finished.'} `
+      + `${completed} of ${unique.length} unique pages attempted. Unverified results need a manual check.`);
   }
 });
 $('#links-stop').addEventListener('click', () => checkController?.abort());
@@ -367,11 +499,32 @@ function runTextConversion() {
       case 'title': result=source.toLocaleLowerCase().replace(/(^|[\s([{—–-])([\p{L}\p{N}])/gu,(m,p,c)=>p+c.toLocaleUpperCase()); break;
       case 'sentence': result=source.toLocaleLowerCase().replace(/(^|[.!?]\s+)([\p{L}])/gu,(m,p,c)=>p+c.toLocaleUpperCase()); break;
       case 'sort-lines': result=source.split(/\r?\n/).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).join('\n'); break;
-      case 'unique-lines': { const seen=new Set(); result=source.split(/\r?\n/).filter(line=>{const k=line.trim();if(seen.has(k))return false;seen.add(k);return true;}).join('\n'); break; }
-      case 'trim-lines': result=source.split(/\r?\n/).map(line=>line.trim().replace(/[ \t]{2,}/g,' ')).filter((line,i,arr)=>line!=='' || (i>0 && arr[i-1]!=='')).join('\n').trim(); break;
+      case 'unique-lines': {
+        const seen = new Set();
+        result = source.split(/\r?\n/).filter(line => {
+          const k = line.trim();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        }).join('\n');
+        break;
+      }
+      case 'trim-lines':
+        result = source.split(/\r?\n/)
+          .map(line => line.trim().replace(/[ \t]{2,}/g, ' '))
+          .filter((line, i, arr) => line !== '' || (i > 0 && arr[i - 1] !== ''))
+          .join('\n').trim();
+        break;
       case 'csv-json': result=JSON.stringify(csvToObjects(source),null,2); break;
       case 'json-csv': result=jsonToCSV(JSON.parse(source)); break;
-      case 'word-count': { const words=(source.trim().match(/\S+/g)||[]).length; const lines=countLines(source); result='Words: '+words+'\nCharacters (with spaces): '+source.length+'\nCharacters (without spaces): '+source.replace(/\s/g,'').length+'\nLines: '+lines+'\nBytes (UTF-8): '+new TextEncoder().encode(source).length; break; }
+      case 'word-count': {
+        const words = (source.trim().match(/\S+/g) || []).length;
+        const lines = countLines(source);
+        result = 'Words: ' + words + '\nCharacters (with spaces): ' + source.length
+          + '\nCharacters (without spaces): ' + source.replace(/\s/g, '').length
+          + '\nLines: ' + lines + '\nBytes (UTF-8): ' + new TextEncoder().encode(source).length;
+        break;
+      }
     }
     textOutput.value=result;
     $('#text-input-count').textContent=source.length.toLocaleString()+' characters';
@@ -388,9 +541,24 @@ $('#text-run').addEventListener('click',runTextConversion);
 textInput.addEventListener('input',()=>$('#text-input-count').textContent=textInput.value.length.toLocaleString()+' characters');
 $('#text-output').addEventListener('input',()=>$('#text-output-count').textContent=textOutput.value.length.toLocaleString()+' characters');
 $('#text-mode').addEventListener('change',()=>setStatus('#text-status','Selected: '+$('#text-mode').selectedOptions[0].text+'. Paste input, then convert.'));
-$('#text-clear').addEventListener('click',()=>{textInput.value='';textOutput.value='';$('#text-input-count').textContent='0 characters';$('#text-output-count').textContent='0 characters';setStatus('#text-status','Cleared.');textInput.focus();});
-$('#text-swap').addEventListener('click',()=>{const previous=textInput.value;textInput.value=textOutput.value;textOutput.value=previous;$('#text-input-count').textContent=textInput.value.length.toLocaleString()+' characters';$('#text-output-count').textContent=textOutput.value.length.toLocaleString()+' characters';});
-$('#text-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(textOutput.value);setStatus('#text-status','Output copied to clipboard.');}catch{ textOutput.focus();textOutput.select();setStatus('#text-status','Clipboard permission was blocked; output selected so you can copy it.');}});
+$('#text-clear').addEventListener('click', () => {
+  textInput.value = ''; textOutput.value = '';
+  $('#text-input-count').textContent = '0 characters'; $('#text-output-count').textContent = '0 characters';
+  setStatus('#text-status', 'Cleared.'); textInput.focus();
+});
+$('#text-swap').addEventListener('click', () => {
+  const previous = textInput.value;
+  textInput.value = textOutput.value; textOutput.value = previous;
+  $('#text-input-count').textContent = textInput.value.length.toLocaleString() + ' characters';
+  $('#text-output-count').textContent = textOutput.value.length.toLocaleString() + ' characters';
+});
+$('#text-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(textOutput.value); setStatus('#text-status', 'Output copied to clipboard.'); }
+  catch {
+    textOutput.focus(); textOutput.select();
+    setStatus('#text-status', 'Clipboard permission was blocked; output selected so you can copy it.');
+  }
+});
 
 // Unit conversion uses explicit factors and temperature formulas.
 const unitSets={
@@ -400,18 +568,59 @@ const unitSets={
  time:{s:1,ms:.001,µs:.000001,min:60,h:3600,day:86400,week:604800},
  speed:{'m/s':1,'km/h':1/3.6,mph:.44704,'ft/s':.3048}
 };
-const unitLabels={length:{m:'metres (m)',km:'kilometres (km)',cm:'centimetres (cm)',mm:'millimetres (mm)',µm:'micrometres (µm)',inch:'inches (in)',ft:'feet (ft)',yd:'yards (yd)',mi:'miles (mi)'},mass:{kg:'kilograms (kg)',g:'grams (g)',mg:'milligrams (mg)',µg:'micrograms (µg)',lb:'pounds (lb)',oz:'ounces (oz)',tonne:'metric tonnes'},data:{B:'bytes (B)',KB:'kilobytes (KB, decimal)',MB:'megabytes (MB, decimal)',GB:'gigabytes (GB, decimal)',TB:'terabytes (TB, decimal)',KiB:'kibibytes (KiB)',MiB:'mebibytes (MiB)',GiB:'gibibytes (GiB)',TiB:'tebibytes (TiB)'},time:{s:'seconds (s)',ms:'milliseconds (ms)',µs:'microseconds (µs)',min:'minutes (min)',h:'hours (h)',day:'days',week:'weeks'},speed:{'m/s':'metres per second', 'km/h':'kilometres per hour',mph:'miles per hour','ft/s':'feet per second'},temperature:{C:'Celsius (°C)',F:'Fahrenheit (°F)',K:'Kelvin (K)'}};
-function populateUnits(){const category=$('#units-category').value;const keys=category==='temperature'?['C','F','K']:Object.keys(unitSets[category]);for(const id of ['units-from','units-to']){const select=$('#'+id),old=select.value;select.innerHTML=keys.map(k=>'<option value="'+k+'">'+(unitLabels[category][k]||k)+'</option>').join('');if(keys.includes(old))select.value=old;}if($('#units-from').value===$('#units-to').value&&keys.length>1)$('#units-to').value=keys[1];}
+const unitLabels = {
+  length: {
+    m: 'metres (m)', km: 'kilometres (km)', cm: 'centimetres (cm)', mm: 'millimetres (mm)',
+    µm: 'micrometres (µm)', inch: 'inches (in)', ft: 'feet (ft)', yd: 'yards (yd)', mi: 'miles (mi)'
+  },
+  mass: {
+    kg: 'kilograms (kg)', g: 'grams (g)', mg: 'milligrams (mg)', µg: 'micrograms (µg)',
+    lb: 'pounds (lb)', oz: 'ounces (oz)', tonne: 'metric tonnes'
+  },
+  data: {
+    B: 'bytes (B)', KB: 'kilobytes (KB, decimal)', MB: 'megabytes (MB, decimal)',
+    GB: 'gigabytes (GB, decimal)', TB: 'terabytes (TB, decimal)', KiB: 'kibibytes (KiB)',
+    MiB: 'mebibytes (MiB)', GiB: 'gibibytes (GiB)', TiB: 'tebibytes (TiB)'
+  },
+  time: {
+    s: 'seconds (s)', ms: 'milliseconds (ms)', µs: 'microseconds (µs)', min: 'minutes (min)',
+    h: 'hours (h)', day: 'days', week: 'weeks'
+  },
+  speed: {
+    'm/s': 'metres per second', 'km/h': 'kilometres per hour',
+    mph: 'miles per hour', 'ft/s': 'feet per second'
+  },
+  temperature: { C: 'Celsius (°C)', F: 'Fahrenheit (°F)', K: 'Kelvin (K)' }
+};
+function populateUnits() {
+  const category = $('#units-category').value;
+  const keys = category === 'temperature' ? ['C', 'F', 'K'] : Object.keys(unitSets[category]);
+  for (const id of ['units-from', 'units-to']) {
+    const select = $('#' + id), old = select.value;
+    select.innerHTML = keys.map(k => '<option value="' + k + '">' + (unitLabels[category][k] || k) + '</option>').join('');
+    if (keys.includes(old)) select.value = old;
+  }
+  if ($('#units-from').value === $('#units-to').value && keys.length > 1) $('#units-to').value = keys[1];
+}
 function runUnitConversion(){
  const category=$('#units-category').value,from=$('#units-from').value,to=$('#units-to').value,value=Number($('#units-value').value);
  // A failed conversion must not leave the previous result on screen.
  if(!$('#units-value').value.trim()||!Number.isFinite(value)){$('#units-result').textContent='—';setStatus('#units-status','Enter a valid finite number.',true);return;}
- let result;if(category==='temperature'){const c=from==='C'?value:from==='F'?(value-32)*5/9:value-273.15;result=to==='C'?c:to==='F'?c*9/5+32:c+273.15;}else result=value*unitSets[category][from]/unitSets[category][to];
+ let result;
+ if (category === 'temperature') {
+   const c = from === 'C' ? value : from === 'F' ? (value - 32) * 5 / 9 : value - 273.15;
+   result = to === 'C' ? c : to === 'F' ? c * 9 / 5 + 32 : c + 273.15;
+ } else result = value * unitSets[category][from] / unitSets[category][to];
  if(!Number.isFinite(result)){$('#units-result').textContent='—';setStatus('#units-status','This conversion produced an invalid result.',true);return;}
- const format=n=>Number(n.toPrecision(12)).toLocaleString(undefined,{maximumFractionDigits:10});$('#units-result').textContent=format(value)+' '+from+' = '+format(result)+' '+to;setStatus('#units-status','Converted using standard unit factors.');
+ const format = n => Number(n.toPrecision(12)).toLocaleString(undefined, { maximumFractionDigits: 10 });
+ $('#units-result').textContent = format(value) + ' ' + from + ' = ' + format(result) + ' ' + to;
+ setStatus('#units-status', 'Converted using standard unit factors.');
 }
 $('#units-category').addEventListener('change',()=>{populateUnits();runUnitConversion();});
-$('#units-from').addEventListener('change',runUnitConversion);$('#units-to').addEventListener('change',runUnitConversion);$('#units-value').addEventListener('input',runUnitConversion);$('#units-run').addEventListener('click',runUnitConversion);
+$('#units-from').addEventListener('change', runUnitConversion);
+$('#units-to').addEventListener('change', runUnitConversion);
+$('#units-value').addEventListener('input', runUnitConversion);
+$('#units-run').addEventListener('click', runUnitConversion);
 populateUnits();runUnitConversion();
 
 // HEX / RGB / HSL conversion for CSS colours.
@@ -426,13 +635,70 @@ function colorFromInput(value){
  let h=0,s=0;if(delta){s=delta/(1-Math.abs(2*l-1));if(max===rn)h=60*(((gn-bn)/delta)%6);else if(max===gn)h=60*((bn-rn)/delta+2);else h=60*((rn-gn)/delta+4);if(h<0)h+=360;}
  return {r,g,b,hex:hexOut,hsl:'hsl('+Math.round(h)+' '+Math.round(s*100)+'% '+Math.round(l*100)+'%)'};
 }
-function clearColorResult(){$('#color-swatch').style.background='transparent';$('#color-hex').textContent='HEX · —';$('#color-rgb').textContent='RGB · —';$('#color-hsl').textContent='HSL · —';$('#color-copy').disabled=true;}
-function runColorConversion(){try{const c=colorFromInput($('#color-input').value);$('#color-swatch').style.background=c.hex;$('#color-hex').textContent='HEX · '+c.hex;$('#color-rgb').textContent='RGB · rgb('+c.r+', '+c.g+', '+c.b+')';$('#color-hsl').textContent='HSL · '+c.hsl;$('#color-copy').disabled=false;setStatus('#color-status','Color converted.');}catch(error){clearColorResult();setStatus('#color-status',error.message,true);}}
-$('#color-run').addEventListener('click',runColorConversion);$('#color-input').addEventListener('keydown',e=>{if(e.key==='Enter')runColorConversion();});$('#color-copy').addEventListener('click',async()=>{const values=$('#color-hex').textContent+'\n'+$('#color-rgb').textContent+'\n'+$('#color-hsl').textContent;try{await navigator.clipboard.writeText(values);setStatus('#color-status','CSS colour values copied.');}catch{setStatus('#color-status','Clipboard permission was blocked; select the values to copy.',true);}});runColorConversion();
+function clearColorResult() {
+  $('#color-swatch').style.background = 'transparent';
+  $('#color-hex').textContent = 'HEX · —';
+  $('#color-rgb').textContent = 'RGB · —';
+  $('#color-hsl').textContent = 'HSL · —';
+  $('#color-copy').disabled = true;
+}
+function runColorConversion() {
+  try {
+    const c = colorFromInput($('#color-input').value);
+    $('#color-swatch').style.background = c.hex;
+    $('#color-hex').textContent = 'HEX · ' + c.hex;
+    $('#color-rgb').textContent = 'RGB · rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')';
+    $('#color-hsl').textContent = 'HSL · ' + c.hsl;
+    $('#color-copy').disabled = false;
+    setStatus('#color-status', 'Color converted.');
+  } catch (error) { clearColorResult(); setStatus('#color-status', error.message, true); }
+}
+$('#color-run').addEventListener('click', runColorConversion);
+$('#color-input').addEventListener('keydown', e => { if (e.key === 'Enter') runColorConversion(); });
+$('#color-copy').addEventListener('click', async () => {
+  const values = $('#color-hex').textContent + '\n' + $('#color-rgb').textContent + '\n' + $('#color-hsl').textContent;
+  try { await navigator.clipboard.writeText(values); setStatus('#color-status', 'CSS colour values copied.'); }
+  catch { setStatus('#color-status', 'Clipboard permission was blocked; select the values to copy.', true); }
+});
+runColorConversion();
 
 // Unix timestamps are accepted in seconds or milliseconds.
-function runTimestampConversion(){const mode=$('#timestamp-mode').value,raw=$('#timestamp-input').value.trim();try{let date,result;if(!raw)throw new Error('Enter a timestamp or date.');if(mode==='to-date'){if(!/^-?\d+(\.\d+)?$/.test(raw))throw new Error('Enter a numeric Unix timestamp.');date=unixTimestampDate(raw);if(Number.isNaN(date.getTime()))throw new Error('Timestamp is outside the supported date range.');result=date.toISOString()+'\nLocal: '+date.toLocaleString();}else{date=new Date(raw);if(Number.isNaN(date.getTime()))throw new Error('Enter a valid date such as 2026-10-29T12:30:00Z.');result='Seconds: '+Math.floor(date.getTime()/1000)+'\nMilliseconds: '+date.getTime();}$('#timestamp-result').textContent=result;$('#timestamp-copy').disabled=false;setStatus('#timestamp-status','Converted.');}catch(error){$('#timestamp-result').textContent='—';$('#timestamp-copy').disabled=true;setStatus('#timestamp-status',error.message,true);}}
-$('#timestamp-run').addEventListener('click',runTimestampConversion);$('#timestamp-mode').addEventListener('change',()=>{$('#timestamp-input').value=$('#timestamp-mode').value==='to-date'?String(Math.floor(Date.now()/1000)):new Date().toISOString();runTimestampConversion();});$('#timestamp-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#timestamp-result').textContent);setStatus('#timestamp-status','Result copied.');}catch{setStatus('#timestamp-status','Clipboard permission was blocked.',true);}});runTimestampConversion();
+function runTimestampConversion() {
+  const mode = $('#timestamp-mode').value, raw = $('#timestamp-input').value.trim();
+  try {
+    let date, result;
+    if (!raw) throw new Error('Enter a timestamp or date.');
+    if (mode === 'to-date') {
+      if (!/^-?\d+(\.\d+)?$/.test(raw)) throw new Error('Enter a numeric Unix timestamp.');
+      date = unixTimestampDate(raw);
+      if (Number.isNaN(date.getTime())) throw new Error('Timestamp is outside the supported date range.');
+      result = date.toISOString() + '\nLocal: ' + date.toLocaleString();
+    } else {
+      date = new Date(raw);
+      if (Number.isNaN(date.getTime())) throw new Error('Enter a valid date such as 2026-10-29T12:30:00Z.');
+      result = 'Seconds: ' + Math.floor(date.getTime() / 1000) + '\nMilliseconds: ' + date.getTime();
+    }
+    $('#timestamp-result').textContent = result;
+    $('#timestamp-copy').disabled = false;
+    setStatus('#timestamp-status', 'Converted.');
+  } catch (error) {
+    $('#timestamp-result').textContent = '—';
+    $('#timestamp-copy').disabled = true;
+    setStatus('#timestamp-status', error.message, true);
+  }
+}
+$('#timestamp-run').addEventListener('click', runTimestampConversion);
+$('#timestamp-mode').addEventListener('change', () => {
+  $('#timestamp-input').value = $('#timestamp-mode').value === 'to-date'
+    ? String(Math.floor(Date.now() / 1000))
+    : new Date().toISOString();
+  runTimestampConversion();
+});
+$('#timestamp-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#timestamp-result').textContent); setStatus('#timestamp-status', 'Result copied.'); }
+  catch { setStatus('#timestamp-status', 'Clipboard permission was blocked.', true); }
+});
+runTimestampConversion();
 
 /* File conversion suite. Conversion runs locally; external libraries are loaded only when needed. */
 const fileInput = $('#file-convert-input');
@@ -459,27 +725,57 @@ function updateFileMode(){
  fileSelection=[];fileInput.value='';renderFileSelection();
 }
 function renderFileSelection(){
- $('#file-convert-list').innerHTML=fileSelection.map(f=>'<li><div class="image-info"><strong>'+e(f.name)+'</strong><span>'+ (f.size/1024/1024).toFixed(2)+' MB</span></div></li>').join('');
+ $('#file-convert-list').innerHTML = fileSelection.map(f =>
+   '<li><div class="image-info"><strong>' + e(f.name) + '</strong><span>'
+   + (f.size / 1024 / 1024).toFixed(2) + ' MB</span></div></li>'
+ ).join('');
  $('#file-convert-run').disabled=!fileSelection.length;
  $('#file-convert-clear').disabled=!fileSelection.length;
 }
 fileMode.addEventListener('change',updateFileMode);
-fileInput.addEventListener('change',()=>{fileSelection=Array.from(fileInput.files||[]);if(fileSelection.some(f=>f.size>100*1024*1024)){fileSelection=[];fileInput.value='';setStatus(fileStatus,'Each file must be 100 MB or smaller.',true);}else setStatus(fileStatus,fileSelection.length+' file(s) ready.');renderFileSelection();});
+fileInput.addEventListener('change', () => {
+  fileSelection = Array.from(fileInput.files || []);
+  if (fileSelection.some(f => f.size > 100 * 1024 * 1024)) {
+    fileSelection = []; fileInput.value = '';
+    setStatus(fileStatus, 'Each file must be 100 MB or smaller.', true);
+  } else setStatus(fileStatus, fileSelection.length + ' file(s) ready.');
+  renderFileSelection();
+});
 $('#file-convert-clear').addEventListener('click',()=>{fileSelection=[];fileInput.value='';renderFileSelection();setStatus(fileStatus,'Selection cleared.');});
 async function getJsPDF(){if(!window.jspdf?.jsPDF)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');return window.jspdf.jsPDF;}
 async function getJSZip(){if(!window.JSZip)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');return window.JSZip;}
-async function getPDFJS(){if(!window.pdfjsLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');if(window.pdfjsLib.GlobalWorkerOptions)window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib;}
+async function getPDFJS() {
+  if (!window.pdfjsLib) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  if (window.pdfjsLib.GlobalWorkerOptions) window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  return window.pdfjsLib;
+}
 async function readAsArrayBuffer(file){return file.arrayBuffer();}
 function outputName(ext){return (safeFilename($('#file-convert-name').value,'vault-converted')||'vault-converted')+'.'+ext;}
 function downloadBlob(blob,name){download(blob,name,blob.type||'application/octet-stream');}
 function xmlNode(node){
  if(node.nodeType===3)return node.nodeValue.trim();const children=[...node.children];if(!children.length)return node.textContent.trim();
- const out={};for(const child of children){const value=xmlNode(child);if(Object.prototype.hasOwnProperty.call(out,child.tagName))out[child.tagName]=[].concat(out[child.tagName],value);else out[child.tagName]=value;}
+ const out = {};
+ for (const child of children) {
+   const value = xmlNode(child);
+   if (Object.prototype.hasOwnProperty.call(out, child.tagName)) out[child.tagName] = [].concat(out[child.tagName], value);
+   else out[child.tagName] = value;
+ }
  for(const a of [...node.attributes]){out['@'+a.name]=a.value;}return out;
 }
-async function imageFileToDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Could not read '+file.name));r.readAsDataURL(file);});}
+async function imageFileToDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('Could not read ' + file.name));
+    r.readAsDataURL(file);
+  });
+}
 async function convertFiles(){
- if(!fileSelection.length)return;const mode=fileMode.value;const files=[...fileSelection];$('#file-convert-run').disabled=true;setStatus(fileStatus,'Converting locally… this may take a moment.');
+ if (!fileSelection.length) return;
+ const mode = fileMode.value;
+ const files = [...fileSelection];
+ $('#file-convert-run').disabled = true;
+ setStatus(fileStatus, 'Converting locally… this may take a moment.');
  try{
   let blob,filename;
   if(mode==='images-pdf'){
@@ -487,7 +783,14 @@ async function convertFiles(){
    if(files.length>20)throw new Error('Choose at most 20 images for one PDF.');
    if(files.reduce((sum,f)=>sum+f.size,0)>60*1024*1024)throw new Error('The images total more than 60 MB. Use fewer or smaller files.');
    const PDF=await getJsPDF();const doc=new PDF({unit:'pt',format:'a4'});
-   for(let i=0;i<files.length;i++){const url=await imageFileToDataURL(files[i]);const img=new Image();img.src=url;await img.decode();if(img.width*img.height>40000000)throw new Error(files[i].name+': please resize this image first (maximum 40 megapixels).');if(i)doc.addPage();const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),scale=Math.min((pw-48)/img.width,(ph-48)/img.height);doc.addImage(url,files[i].type==='image/png'?'PNG':'JPEG',(pw-img.width*scale)/2,(ph-img.height*scale)/2,img.width*scale,img.height*scale);}
+   for (let i = 0; i < files.length; i++) {
+    const url = await imageFileToDataURL(files[i]);
+    const img = new Image(); img.src = url; await img.decode();
+    if (img.width * img.height > 40000000) throw new Error(files[i].name + ': please resize this image first (maximum 40 megapixels).');
+    if (i) doc.addPage();
+    const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight(), scale = Math.min((pw - 48) / img.width, (ph - 48) / img.height);
+    doc.addImage(url, files[i].type === 'image/png' ? 'PNG' : 'JPEG', (pw - img.width * scale) / 2, (ph - img.height * scale) / 2, img.width * scale, img.height * scale);
+   }
    blob=doc.output('blob');filename=outputName('pdf');
   } else if(mode==='txt-pdf'||mode==='docx-pdf'||mode==='epub-pdf'){
    let textContent='';
@@ -502,27 +805,84 @@ async function convertFiles(){
     const JSZip=await getJSZip(),zip=await JSZip.loadAsync(await readAsArrayBuffer(files[0]));
     if(Object.keys(zip.files).length>CONVERSION_LIMITS.archiveEntries)throw new Error('This EPUB has more than '+CONVERSION_LIMITS.archiveEntries+' entries.');
     const container=await zip.file('META-INF/container.xml')?.async('text');if(!container)throw new Error('This EPUB has no valid container.xml.');
-    const docXML=new DOMParser().parseFromString(container,'application/xml');const opfPath=docXML.querySelector('rootfile')?.getAttribute('full-path');if(!opfPath||!zip.file(opfPath))throw new Error('Could not locate the EPUB book package.');
-    const opf= new DOMParser().parseFromString(await zip.file(opfPath).async('text'),'application/xml');const base=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')+1):'';
-    const manifest=new Map([...opf.querySelectorAll('manifest item')].map(n=>[n.getAttribute('id'),n.getAttribute('href')]));const ids=[...opf.querySelectorAll('spine itemref')].map(n=>n.getAttribute('idref'));
-    for(const id of ids){const href=manifest.get(id);if(!href)continue;const path=base+decodeURIComponent(href.split('#')[0]);const entry=zip.file(path);if(!entry)continue;const docHTML=new DOMParser().parseFromString(await entry.async('text'),'text/html');textContent+=docHTML.body.innerText+'\n\n';if(textContent.length>CONVERSION_LIMITS.textChars)throw new Error('The extracted book text is too long (limit '+CONVERSION_LIMITS.textChars.toLocaleString()+' characters).');}
+    const docXML = new DOMParser().parseFromString(container, 'application/xml');
+    const opfPath = docXML.querySelector('rootfile')?.getAttribute('full-path');
+    if (!opfPath || !zip.file(opfPath)) throw new Error('Could not locate the EPUB book package.');
+    const opf = new DOMParser().parseFromString(await zip.file(opfPath).async('text'), 'application/xml');
+    const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+    const manifest = new Map([...opf.querySelectorAll('manifest item')].map(n => [n.getAttribute('id'), n.getAttribute('href')]));
+    const ids = [...opf.querySelectorAll('spine itemref')].map(n => n.getAttribute('idref'));
+    for (const id of ids) {
+      const href = manifest.get(id); if (!href) continue;
+      const path = base + decodeURIComponent(href.split('#')[0]);
+      const entry = zip.file(path); if (!entry) continue;
+      const docHTML = new DOMParser().parseFromString(await entry.async('text'), 'text/html');
+      textContent += docHTML.body.innerText + '\n\n';
+      if (textContent.length > CONVERSION_LIMITS.textChars) {
+        throw new Error('The extracted book text is too long (limit '
+          + CONVERSION_LIMITS.textChars.toLocaleString() + ' characters).');
+      }
+    }
     if(!textContent.trim())throw new Error('No readable chapter text was found in this EPUB.');
    }
    if(textContent.length>CONVERSION_LIMITS.textChars)throw new Error('The extracted text is too long (limit '+CONVERSION_LIMITS.textChars.toLocaleString()+' characters).');
-   const PDF=await getJsPDF();const doc=new PDF({unit:'pt',format:'a4'});const margin=44,width=doc.internal.pageSize.getWidth()-88;doc.setFont('helvetica','normal');doc.setFontSize(10);
-   const lines=doc.splitTextToSize(textContent.replace(/\r/g,''),width);let y=48;for(const line of lines){if(y>doc.internal.pageSize.getHeight()-44){doc.addPage();y=48;}doc.text(line,44,y);y+=13;}
+   const PDF = await getJsPDF();
+   const doc = new PDF({ unit: 'pt', format: 'a4' });
+   const margin = 44, width = doc.internal.pageSize.getWidth() - 88;
+   doc.setFont('helvetica', 'normal');
+   doc.setFontSize(10);
+   const lines = doc.splitTextToSize(textContent.replace(/\r/g, ''), width);
+   let y = 48;
+   for (const line of lines) {
+     if (y > doc.internal.pageSize.getHeight() - 44) { doc.addPage(); y = 48; }
+     doc.text(line, 44, y); y += 13;
+   }
    blob=doc.output('blob');filename=outputName('pdf');
   } else if(mode==='pdf-txt'||mode==='pdf-images'){
    const pdfjs=await getPDFJS(),pdf=await pdfjs.getDocument({data:await readAsArrayBuffer(files[0])}).promise;
    if(pdf.numPages>CONVERSION_LIMITS.pdfPages)throw new Error('This PDF has more than '+CONVERSION_LIMITS.pdfPages+' pages; split it before converting.');
-   if(mode==='pdf-txt'){let all='';for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),content=await page.getTextContent();all+='--- Page '+p+' ---\n'+content.items.map(x=>x.str).join(' ')+'\n\n';if(all.length>CONVERSION_LIMITS.textChars)throw new Error('The extracted PDF text is too long (limit '+CONVERSION_LIMITS.textChars.toLocaleString()+' characters).');}blob=new Blob([all],{type:'text/plain;charset=utf-8'});filename=outputName('txt');}
-   else{const JSZip=await getJSZip(),zip=new JSZip(),fmt=$('#file-convert-image-format').value,ext=fmt==='image/jpeg'?'jpg':'png';let pixels=0;for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),viewport=page.getViewport({scale:1.5}),width=Math.ceil(viewport.width),height=Math.ceil(viewport.height);pixels+=width*height;if(pixels>CONVERSION_LIMITS.renderedPixels)throw new Error('This PDF is too large to render at once; split it into smaller files.');const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;try{await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;const data=await new Promise(resolve=>canvas.toBlob(resolve,fmt,.9));if(!data)throw new Error('Could not render PDF page '+p);zip.file('page-'+String(p).padStart(3,'0')+'.'+ext,data);}finally{canvas.width=0;canvas.height=0;}}blob=await zip.generateAsync({type:'blob'});filename=outputName('zip');}
+   if (mode === 'pdf-txt') {
+    let all = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p), content = await page.getTextContent();
+      all += '--- Page ' + p + ' ---\n' + content.items.map(x => x.str).join(' ') + '\n\n';
+      if (all.length > CONVERSION_LIMITS.textChars) throw new Error('The extracted PDF text is too long (limit ' + CONVERSION_LIMITS.textChars.toLocaleString() + ' characters).');
+    }
+    blob = new Blob([all], { type: 'text/plain;charset=utf-8' }); filename = outputName('txt');
+   }
+   else {
+    const JSZip = await getJSZip(), zip = new JSZip(), fmt = $('#file-convert-image-format').value, ext = fmt === 'image/jpeg' ? 'jpg' : 'png';
+    let pixels = 0;
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p), viewport = page.getViewport({ scale: 1.5 }), width = Math.ceil(viewport.width), height = Math.ceil(viewport.height);
+      pixels += width * height;
+      if (pixels > CONVERSION_LIMITS.renderedPixels) throw new Error('This PDF is too large to render at once; split it into smaller files.');
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      try {
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        const data = await new Promise(resolve => canvas.toBlob(resolve, fmt, .9));
+        if (!data) throw new Error('Could not render PDF page ' + p);
+        zip.file('page-' + String(p).padStart(3, '0') + '.' + ext, data);
+      } finally { canvas.width = 0; canvas.height = 0; }
+    }
+    blob = await zip.generateAsync({ type: 'blob' }); filename = outputName('zip');
+   }
   } else if(mode==='json-csv'||mode==='csv-json'||mode==='xml-json'||mode==='json-xml'){
    const source=await files[0].text();let result,ext,type;
    if(mode==='json-csv'){result=jsonToCSV(JSON.parse(source));ext='csv';type='text/csv;charset=utf-8';}
    if(mode==='csv-json'){result=JSON.stringify(csvToObjects(source),null,2);ext='json';type='application/json';}
-   if(mode==='xml-json'){const parsed=new DOMParser().parseFromString(source,'application/xml');if(parsed.querySelector('parsererror'))throw new Error('The XML is not well-formed.');result=JSON.stringify({[parsed.documentElement.tagName]:xmlNode(parsed.documentElement)},null,2);ext='json';type='application/json';}
-   if(mode==='json-xml'){const data=JSON.parse(source);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('JSON → XML needs an object at the top level.');result='<?xml version="1.0" encoding="UTF-8"?>\n'+jsonToXML(data);ext='xml';type='application/xml';}
+   if (mode === 'xml-json') {
+    const parsed = new DOMParser().parseFromString(source, 'application/xml');
+    if (parsed.querySelector('parsererror')) throw new Error('The XML is not well-formed.');
+    result = JSON.stringify({ [parsed.documentElement.tagName]: xmlNode(parsed.documentElement) }, null, 2);
+    ext = 'json'; type = 'application/json';
+   }
+   if (mode === 'json-xml') {
+    const data = JSON.parse(source);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('JSON → XML needs an object at the top level.');
+    result = '<?xml version="1.0" encoding="UTF-8"?>\n' + jsonToXML(data);
+    ext = 'xml'; type = 'application/xml';
+   }
    blob=new Blob([result],{type});filename=outputName(ext);
   } else if(mode==='tar-zip'){
    const JSZip=await getJSZip();const input=await readAsArrayBuffer(files[0]);
@@ -530,10 +890,25 @@ async function convertFiles(){
    for(const entry of entries){if(entry.dir)zip.folder(entry.name);else zip.file(entry.name,entry.data);}
    blob=await zip.generateAsync({type:'blob'});filename=outputName('zip');
   }
-  if(!blob||!filename)throw new Error('This conversion is not available.');downloadBlob(blob,filename);setStatus(fileStatus,'Done — downloaded '+filename+'. Your source file was not uploaded.');
+  if (!blob || !filename) throw new Error('This conversion is not available.');
+  downloadBlob(blob, filename);
+  setStatus(fileStatus, 'Done — downloaded ' + filename + '. Your source file was not uploaded.');
  }catch(err){setStatus(fileStatus,err?.message||'Conversion failed. Please check the file and try again.',true);}
  finally{$('#file-convert-run').disabled=!fileSelection.length;}
 }
 $('#file-convert-run').addEventListener('click',convertFiles);
-const fileDrop=$('#file-convert-drop');fileDrop.addEventListener('dragover',ev=>{ev.preventDefault();fileDrop.classList.add('is-dragging');});fileDrop.addEventListener('dragleave',()=>fileDrop.classList.remove('is-dragging'));fileDrop.addEventListener('drop',ev=>{ev.preventDefault();fileDrop.classList.remove('is-dragging');const m=fileModeInfo[fileMode.value];fileSelection=Array.from(ev.dataTransfer.files||[]);if(!m.multiple&&fileSelection.length>1)fileSelection=fileSelection.slice(0,1);if(fileSelection.some(f=>f.size>100*1024*1024)){fileSelection=[];setStatus(fileStatus,'Each file must be 100 MB or smaller.',true);}else setStatus(fileStatus,fileSelection.length+' file(s) ready.');renderFileSelection();});
+const fileDrop = $('#file-convert-drop');
+fileDrop.addEventListener('dragover', ev => { ev.preventDefault(); fileDrop.classList.add('is-dragging'); });
+fileDrop.addEventListener('dragleave', () => fileDrop.classList.remove('is-dragging'));
+fileDrop.addEventListener('drop', ev => {
+  ev.preventDefault(); fileDrop.classList.remove('is-dragging');
+  const m = fileModeInfo[fileMode.value];
+  fileSelection = Array.from(ev.dataTransfer.files || []);
+  if (!m.multiple && fileSelection.length > 1) fileSelection = fileSelection.slice(0, 1);
+  if (fileSelection.some(f => f.size > 100 * 1024 * 1024)) {
+    fileSelection = [];
+    setStatus(fileStatus, 'Each file must be 100 MB or smaller.', true);
+  } else setStatus(fileStatus, fileSelection.length + ' file(s) ready.');
+  renderFileSelection();
+});
 updateFileMode();

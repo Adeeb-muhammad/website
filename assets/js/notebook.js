@@ -1,4 +1,4 @@
-import { upgradeNotebook, validateNotebook, safeFilename } from './tools-core.js?v=5';
+import { upgradeNotebook, validateNotebook, safeFilename } from './tools-core.js?v=6';
 import { notebookSyncAction } from './notebook-sync.js?v=1';
 
 export function initNotebook({ download, confirmChange }) {
