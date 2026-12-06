@@ -1,4 +1,5 @@
-import { DRAFT_KEY, escapeHTML as e, loadArchive, makeSlug, ratingMarkup, safeURL, validateArchive } from './core.js?v=9';
+import { DRAFT_KEY, escapeHTML as e, loadArchive, makeSlug, ratingMarkup, safeURL, validateArchive } from './core.js?v=11';
+import { copyText } from './clipboard.js?v=1';
 
 const $ = selector => document.querySelector(selector);
 const BASE_KEY = 'adeeb-vault-base-v1';
@@ -40,7 +41,13 @@ function renderEntries() {
   const entries = archive.entries.filter(x => [x.title, x.director].join(' ').toLowerCase().includes(query));
   $('#entry-list').innerHTML = entries.length ? entries.map(entry => {
     const poster = safeURL(entry.poster, { image: true });
-    return `<button type="button" data-edit-entry="${e(entry.id)}" class="${selectedEntry === entry.id ? 'active' : ''}">${poster ? `<img class="editor-mini-poster" src="${e(poster)}" alt="" width="31" height="43" loading="lazy">` : '<span class="editor-mini-poster" aria-hidden="true">V</span>'}<span class="editor-entry-copy"><strong>${e(entry.title)}</strong><span>${entry.year} · ${entry.status === 'watchlist' ? 'WATCHLIST' : entry.rating === null ? 'UNRATED' : `${entry.rating.toFixed(1)} / 5`}${entry.isSample ? ' <span class="sample-flag">/ SAMPLE</span>' : ''}</span></span></button>`;
+    return `<button type="button" data-edit-entry="${e(entry.id)}" class="${selectedEntry === entry.id ? 'active' : ''}">`
+      + `${poster
+        ? `<img class="editor-mini-poster" src="${e(poster)}" alt="" width="31" height="43" loading="lazy">`
+        : '<span class="editor-mini-poster" aria-hidden="true">V</span>'}`
+      + `<span class="editor-entry-copy"><strong>${e(entry.title)}</strong>`
+      + `<span>${entry.year} · ${entry.status === 'watchlist' ? 'WATCHLIST' : entry.rating === null ? 'UNRATED' : `${entry.rating.toFixed(1)} / 5`}`
+      + `${entry.isSample ? ' <span class="sample-flag">/ SAMPLE</span>' : ''}</span></span></button>`;
   }).join('') : '<p class="micro">No matching records. Add your first one above.</p>';
   $('#remove-samples').hidden = !archive.entries.some(x => x.isSample);
 }
@@ -55,7 +62,12 @@ function updateEntryOptions() {
   entryForm.elements.watchedOn.disabled = watchlist;
   entryForm.elements.favourite.disabled = watchlist;
   if (watchlist) { entryForm.elements.rating.value = ''; entryForm.elements.watchedOn.value = ''; entryForm.elements.favourite.checked = false; }
-  $('#rating-preview').innerHTML = watchlist ? '<span class="unrated">WATCHLIST ENTRY / NO RATING YET</span>' : ratingMarkup(value(entryForm, 'rating') ? Number(value(entryForm, 'rating')) : null, { sample: entryForm.elements.isSample.checked, favourite: entryForm.elements.favourite.checked });
+  $('#rating-preview').innerHTML = watchlist
+    ? '<span class="unrated">WATCHLIST ENTRY / NO RATING YET</span>'
+    : ratingMarkup(value(entryForm, 'rating') ? Number(value(entryForm, 'rating')) : null, {
+      sample: entryForm.elements.isSample.checked,
+      favourite: entryForm.elements.favourite.checked
+    });
 }
 
 function editEntry(id = null) {
@@ -63,7 +75,10 @@ function editEntry(id = null) {
   const entry = archive.entries.find(x => x.id === id);
   selectedEntry = entry?.id || null;
   entryForm.reset();
-  for (const name of ['id', 'title', 'year', 'type', 'category', 'status', 'rating', 'director', 'runtime', 'watchedOn', 'review', 'poster', 'image']) entryForm.elements.namedItem(name).value = entry ? entry[name] ?? (name === 'category' ? 'general' : '') : ({ type: 'film', category: 'general', status: 'watched', runtime: 0 }[name] ?? '');
+  for (const name of ['id', 'title', 'year', 'type', 'category', 'status', 'rating', 'director', 'runtime', 'watchedOn', 'review', 'poster', 'image'])
+    entryForm.elements.namedItem(name).value = entry
+      ? entry[name] ?? (name === 'category' ? 'general' : '')
+      : ({ type: 'film', category: 'general', status: 'watched', runtime: 0 }[name] ?? '');
   entryForm.elements.genres.value = entry ? entry.genres.join(', ') : '';
   entryForm.elements.languages.value = entry ? (entry.languages || []).join(', ') : '';
   entryForm.elements.favourite.checked = entry?.favourite || false;
@@ -82,7 +97,25 @@ entryForm.addEventListener('submit', event => {
   const existingId = value(entryForm, 'id');
   const title = value(entryForm, 'title');
   const watchlist = value(entryForm, 'status') === 'watchlist';
-  const entry = { id: existingId || makeSlug(title, archive.entries), title, year: Number(value(entryForm, 'year')), type: value(entryForm, 'type'), category: value(entryForm, 'category'), languages: split(value(entryForm, 'languages')), status: value(entryForm, 'status'), director: value(entryForm, 'director'), genres: split(value(entryForm, 'genres')), runtime: Number(value(entryForm, 'runtime') || 0), rating: watchlist || !value(entryForm, 'rating') ? null : Number(value(entryForm, 'rating')), review: value(entryForm, 'review'), watchedOn: watchlist ? '' : value(entryForm, 'watchedOn'), favourite: !watchlist && entryForm.elements.favourite.checked, poster: value(entryForm, 'poster'), image: value(entryForm, 'image'), isSample: entryForm.elements.isSample.checked };
+  const entry = {
+    id: existingId || makeSlug(title, archive.entries),
+    title,
+    year: Number(value(entryForm, 'year')),
+    type: value(entryForm, 'type'),
+    category: value(entryForm, 'category'),
+    languages: split(value(entryForm, 'languages')),
+    status: value(entryForm, 'status'),
+    director: value(entryForm, 'director'),
+    genres: split(value(entryForm, 'genres')),
+    runtime: Number(value(entryForm, 'runtime') || 0),
+    rating: watchlist || !value(entryForm, 'rating') ? null : Number(value(entryForm, 'rating')),
+    review: value(entryForm, 'review'),
+    watchedOn: watchlist ? '' : value(entryForm, 'watchedOn'),
+    favourite: !watchlist && entryForm.elements.favourite.checked,
+    poster: value(entryForm, 'poster'),
+    image: value(entryForm, 'image'),
+    isSample: entryForm.elements.isSample.checked
+  };
   const next = structuredClone(archive);
   const index = next.entries.findIndex(x => x.id === existingId);
   if (index >= 0) next.entries[index] = entry; else next.entries.unshift(entry);
@@ -99,7 +132,10 @@ $('#new-entry-empty').addEventListener('click', () => editEntry());
 $('#editor-search').addEventListener('input', renderEntries);
 entryForm.addEventListener('input', () => { formDirty = true; updateEntryOptions(); });
 entryForm.addEventListener('change', () => { formDirty = true; updateEntryOptions(); });
-$('#cancel-entry').addEventListener('click', () => { if (!allowDiscard()) return; formDirty = false; selectedEntry = null; entryForm.hidden = true; $('#entry-start').hidden = false; renderEntries(); });
+$('#cancel-entry').addEventListener('click', () => {
+  if (!allowDiscard()) return;
+  formDirty = false; selectedEntry = null; entryForm.hidden = true; $('#entry-start').hidden = false; renderEntries();
+});
 $('#delete-entry').addEventListener('click', () => {
   const entry = archive.entries.find(x => x.id === selectedEntry);
   if (!entry || !window.confirm(`Delete “${entry.title}” from your draft? Your public site stays unchanged until you publish.`)) return;
@@ -130,14 +166,21 @@ profileForm.addEventListener('submit', event => {
 });
 
 function renderProjects() {
-  $('#project-editor-list').innerHTML = archive.projects.length ? archive.projects.map((project, index) => `<button data-edit-project="${e(project.id)}" class="${selectedProject === project.id ? 'active' : ''}"><span class="editor-project-icon">${String(index + 1).padStart(2, '0')}</span><span class="editor-entry-copy"><strong>${e(project.name)}</strong><span>${e(project.status)}</span></span></button>`).join('') : '<p class="micro">No projects yet. Add your first experiment.</p>';
+  $('#project-editor-list').innerHTML = archive.projects.length
+    ? archive.projects.map((project, index) => `<button data-edit-project="${e(project.id)}" class="${selectedProject === project.id ? 'active' : ''}">`
+      + `<span class="editor-project-icon">${String(index + 1).padStart(2, '0')}</span>`
+      + `<span class="editor-entry-copy"><strong>${e(project.name)}</strong><span>${e(project.status)}</span></span></button>`).join('')
+    : '<p class="micro">No projects yet. Add your first experiment.</p>';
 }
 
 function editProject(id = null) {
   if (!allowDiscard()) return;
   const project = archive.projects.find(x => x.id === id);
   selectedProject = project?.id || null; projectForm.reset();
-  for (const name of ['id', 'name', 'category', 'status', 'description', 'note', 'url', 'linkLabel', 'visual']) projectForm.elements.namedItem(name).value = project ? (name === 'visual' && project[name] === 'aura' ? 'phantom' : project[name]) || '' : name === 'visual' ? 'vault' : '';
+  for (const name of ['id', 'name', 'category', 'status', 'description', 'note', 'url', 'linkLabel', 'visual'])
+    projectForm.elements.namedItem(name).value = project
+      ? (name === 'visual' && project[name] === 'aura' ? 'phantom' : project[name]) || ''
+      : name === 'visual' ? 'vault' : '';
   projectForm.elements.tags.value = project ? project.tags.join(', ') : '';
   $('#project-form-label').textContent = project ? `EDITING / ${project.name.toUpperCase()}` : 'NEW PROJECT / SHOW THE WORK';
   $('#delete-project').hidden = !project; $('#project-start').hidden = true; projectForm.hidden = false; formDirty = false; renderProjects();
@@ -159,7 +202,10 @@ projectForm.addEventListener('submit', event => {
   archive = next; selectedProject = project.id; projectForm.elements.id.value = project.id;
   $('#delete-project').hidden = false; saveDraft(`${project.name} saved to your draft.`); renderProjects();
 });
-$('#cancel-project').addEventListener('click', () => { if (!allowDiscard()) return; formDirty = false; selectedProject = null; projectForm.hidden = true; $('#project-start').hidden = false; renderProjects(); });
+$('#cancel-project').addEventListener('click', () => {
+  if (!allowDiscard()) return;
+  formDirty = false; selectedProject = null; projectForm.hidden = true; $('#project-start').hidden = false; renderProjects();
+});
 $('#delete-project').addEventListener('click', () => {
   const project = archive.projects.find(x => x.id === selectedProject);
   if (!project || !window.confirm(`Remove “${project.name}” from the draft?`)) return;
@@ -174,7 +220,11 @@ function switchTab(tab) {
     projectForm.hidden = true; $('#project-start').hidden = false; selectedProject = null;
     formDirty = false; renderEntries(); renderProjects();
   }
-  document.querySelectorAll('[data-tab]').forEach(button => { const active = button.dataset.tab === tab; button.classList.toggle('active', active); if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
+  document.querySelectorAll('[data-tab]').forEach(button => {
+    const active = button.dataset.tab === tab;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+  });
   document.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.dataset.panel !== tab; });
   if (tab === 'profile') fillProfile();
 }
@@ -194,11 +244,9 @@ function download() {
 $('#download-top').addEventListener('click', download); $('#download-json').addEventListener('click', download);
 $('#copy-json').addEventListener('click', async () => {
   const text = exportText(); if (!text) return;
-  try {
-    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
-    else { const field = document.createElement('textarea'); field.value = text; field.style.cssText = 'position:fixed;opacity:0'; document.body.append(field); field.select(); const result = document.execCommand('copy'); field.remove(); if (!result) throw new Error('Clipboard unavailable'); }
-    notice('Archive JSON copied. Open your GitHub file, replace its contents, then commit your changes.');
-  } catch { notice('Clipboard access is unavailable. Download the archive instead.', true); }
+  const copied = await copyText(text);
+  if (copied) notice('Archive JSON copied. Open your GitHub file, replace its contents, then commit your changes.');
+  else notice('Clipboard access is unavailable. Download the archive instead.', true);
 });
 
 function importText(text) {
@@ -207,7 +255,10 @@ function importText(text) {
   try { data = JSON.parse(text); } catch { notice('This is not valid JSON. Your current draft is unchanged.', true); return; }
   if (!check(data) || !allowDiscard()) return;
   if (!window.confirm('Replace your local draft with this archive? Your published website will stay unchanged.')) return;
-  archive = data; selectedEntry = null; selectedProject = null; entryForm.hidden = true; projectForm.hidden = true; $('#entry-start').hidden = false; $('#project-start').hidden = false;
+     archive = data;
+   selectedEntry = null; selectedProject = null;
+   entryForm.hidden = true; projectForm.hidden = true;
+   $('#entry-start').hidden = false; $('#project-start').hidden = false;
   saveDraft('Backup imported and validated. Preview it before publishing.'); renderEntries(); renderProjects(); fillProfile();
 }
 $('#import-json').addEventListener('click', () => importText($('#import-text').value));
@@ -226,12 +277,23 @@ async function loadLatest() {
   try {
     const latest = await loadArchive(); archive = structuredClone(latest); published = latest;
     try { localStorage.setItem(BASE_KEY, JSON.stringify(latest)); localStorage.removeItem(DRAFT_KEY); } catch { storageAvailable = false; }
-    formDirty = false; selectedEntry = null; selectedProject = null; entryForm.hidden = true; projectForm.hidden = true; $('#entry-start').hidden = false; $('#project-start').hidden = false;
+         formDirty = false;
+     selectedEntry = null; selectedProject = null;
+     entryForm.hidden = true; projectForm.hidden = true;
+     $('#entry-start').hidden = false; $('#project-start').hidden = false;
     $('#stale-warning').hidden = true; saveDraft('Loaded the latest published archive.'); renderEntries(); renderProjects(); fillProfile();
   } catch { notice('Could not load the published archive. Your local draft is unchanged.', true); }
 }
 $('#load-latest').addEventListener('click', loadLatest); $('#load-latest-stale').addEventListener('click', loadLatest);
-document.querySelectorAll('a[href="./?preview=1"]').forEach(link => link.addEventListener('click', event => { if (formDirty) { event.preventDefault(); notice('Save the current form before opening your draft preview.', true); } else if (!storageAvailable) { event.preventDefault(); notice('Draft preview needs browser storage. Download your archive to keep it safe.', true); } }));
+document.querySelectorAll('a[href="./?preview=1"]').forEach(link => link.addEventListener('click', event => {
+  if (formDirty) {
+    event.preventDefault();
+    notice('Save the current form before opening your draft preview.', true);
+  } else if (!storageAvailable) {
+    event.preventDefault();
+    notice('Draft preview needs browser storage. Download your archive to keep it safe.', true);
+  }
+}));
 document.addEventListener('error', event => { if (event.target instanceof HTMLImageElement) event.target.hidden = true; }, true);
 window.addEventListener('beforeunload', event => { if (formDirty || (!storageAvailable && archive)) { event.preventDefault(); event.returnValue = ''; } });
 
@@ -242,7 +304,13 @@ async function init() {
     try {
       const stored = localStorage.getItem(DRAFT_KEY), base = localStorage.getItem(BASE_KEY);
       if (stored && stored !== base) {
-        try { const draft = JSON.parse(stored); if (!validateArchive(draft).length) { archive = draft; recovered = true; $('#stale-warning').hidden = !base || base === JSON.stringify(published) || stored === JSON.stringify(published); } else notice('An invalid stored draft was ignored. The published archive is open; import a backup to recover it.', true); }
+        try {
+          const draft = JSON.parse(stored);
+          if (!validateArchive(draft).length) {
+            archive = draft; recovered = true;
+            $('#stale-warning').hidden = !base || base === JSON.stringify(published) || stored === JSON.stringify(published);
+          } else notice('An invalid stored draft was ignored. The published archive is open; import a backup to recover it.', true);
+        }
         catch { notice('A damaged stored draft was ignored. Your published archive is safe.', true); }
       }
       if (!recovered) localStorage.removeItem(DRAFT_KEY);
