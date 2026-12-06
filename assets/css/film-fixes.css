@@ -1,9 +1,7 @@
-/* Keep both Dhurandhar posters filling the same portrait frame as the rest of the film archive. */
+/* Both Dhurandhar posters fill the same portrait frame as the rest of the film archive.
+   inset, width, height and object-position already come from .poster-frame img in
+   style.css, so this layer only needs to override the one value that differs. */
 .film-card[data-record="dhurandhar-2025"] .poster-frame img,
 .film-card[data-record="dhurandhar-the-revenge-2026"] .poster-frame img {
-  inset: 0;
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  object-position: center;
 }
