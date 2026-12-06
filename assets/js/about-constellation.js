@@ -362,8 +362,11 @@ if (scene) {
       window.addEventListener('resize', measure);
     }
 
-    // Only animate while the stage is on screen.
-    const target = stage || canvas;
+    // Only animate while the canvas is on screen. It is the element that has to
+    // be seen: on About it sits inside the stage, while the home backdrop is
+    // fixed to the viewport and must keep drawing as the page scrolls past the
+    // hero. (The stage only carries the pointer.)
+    const target = canvas;
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(entries => {
         visible = entries.some(entry => entry.isIntersecting);
