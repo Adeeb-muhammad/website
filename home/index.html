@@ -74,6 +74,13 @@
             <span class="tile-meta">github.com/Adeeb-muhammad</span>
             <span class="tile-arrow" aria-hidden="true">↗</span>
           </a>
+          <a class="tile tile-sm" href="https://www.thesportsdb.com/team/133604" target="_blank" rel="noopener noreferrer">
+            <span class="tile-kicker">FOOTBALL</span>
+            <strong>REAL MADRID</strong>
+            <span class="tile-meta">next match · full schedule</span>
+            <span class="tile-next" data-rm-next hidden></span>
+            <span class="tile-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
       </section>
 
@@ -196,6 +203,30 @@
         toggle();
       });
       sync();
+    })();
+  </script>
+  <script>
+    // The Real Madrid tile's next fixture, read live from TheSportsDB's free API.
+    (() => {
+      const line = document.querySelector('[data-rm-next]');
+      if (!line) return;
+      const options = { headers: { Accept: 'application/json' } };
+      if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) options.signal = AbortSignal.timeout(7000);
+
+      fetch('https://www.thesportsdb.com/api/v1/json/123/eventsnext.php?id=133604', options)
+        .then(response => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+        .then(({ events }) => {
+          const next = (events || [])[0];
+          if (!next || !next.strTimestamp) return;
+          const home = next.strHomeTeam === 'Real Madrid';
+          const opponent = home ? next.strAwayTeam : next.strHomeTeam;
+          const when = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
+            .format(new Date(`${next.strTimestamp}Z`));
+          line.textContent = `NEXT · ${opponent} (${home ? 'H' : 'A'}) · ${when}`;
+          line.title = `${next.strEvent} · ${next.strLeague}${next.strVenue ? ` · ${next.strVenue}` : ''}`;
+          line.hidden = false;
+        })
+        .catch(() => {});
     })();
   </script>
   <script>
