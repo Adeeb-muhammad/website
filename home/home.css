@@ -25,6 +25,8 @@ p{margin:0}
 .desk-fs:hover,.desk-fs:focus-visible{color:var(--accent);border-color:#5c5c2b}
 .desk-fs[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#080808}
 .desk-fs[aria-pressed="true"]::before{content:"⤡"}
+.desk-fs kbd{font:inherit;letter-spacing:.06em;border:1px solid currentColor;border-radius:2px;padding:2px 4px;margin-left:2px;opacity:.5}
+.desk-fs:hover kbd,.desk-fs:focus-visible kbd{opacity:.85}
 
 /* Hero: the About page's constellation (about-constellation.js) is a fixed
    full-viewport backdrop behind the whole home page; the welcome line and the
@@ -61,12 +63,30 @@ p{margin:0}
 .tile-feature{background:linear-gradient(155deg,rgba(250,255,0,.10),rgba(250,255,0,.02) 58%),var(--panel);border-color:#4c4c19}
 .tile-feature .tile-kicker,.tile-feature strong,.tile-feature .tile-arrow{color:var(--accent)}
 .tile-feature:hover,.tile-feature:focus-visible{background:linear-gradient(155deg,rgba(250,255,0,.16),rgba(250,255,0,.04) 58%),var(--surface);border-color:var(--accent)}
+.tile-next{display:block;font:9px/1.6 var(--mono);letter-spacing:.06em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-next::before{content:"●";font-size:6px;line-height:1;vertical-align:1px;margin-right:6px;color:var(--accent)}
 
 .desk-foot{margin-top:auto;border-top:1px solid var(--line);padding:22px 0 34px;display:flex;align-items:center;justify-content:flex-end;gap:18px;flex-wrap:wrap}
 .desk-foot a{font:9px/1.7 var(--mono);letter-spacing:.12em;color:var(--ink);border-bottom:1px solid transparent;min-height:44px;display:inline-flex;align-items:center;gap:10px;transition:color .2s,border-color .2s}
 .desk-foot a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .desk-foot a span{font-size:14px}
 
+/* Fullscreen, and the remembered choice replayed as focus mode, compresses the welcome
+   block so the header, all six tiles and the footer share one screen. */
+@media(min-width:651px){
+  html:fullscreen .hero-stage,html[data-focus="on"] .hero-stage{min-height:clamp(200px,32svh,360px);padding-block:clamp(18px,3vh,30px)}
+  html:fullscreen .hero-copy,html[data-focus="on"] .hero-copy{max-width:min(100%,660px)}
+  html:fullscreen .hero h1,html[data-focus="on"] .hero h1{font-size:clamp(32px,4.6vw,62px);line-height:.95}
+  html:fullscreen .hero-note,html[data-focus="on"] .hero-note{margin-top:10px;font-size:12px;line-height:1.55;max-width:440px}
+  html:fullscreen .block,html[data-focus="on"] .block{padding-bottom:clamp(14px,2.6vh,26px)}
+  html:fullscreen .block-head,html[data-focus="on"] .block-head{padding-top:10px;margin-bottom:10px}
+  html:fullscreen .block-head h2,html[data-focus="on"] .block-head h2{font-size:clamp(22px,2.8vw,34px)}
+  html:fullscreen .grid,html[data-focus="on"] .grid{gap:8px}
+  html:fullscreen .tile-sm,html[data-focus="on"] .tile-sm{min-height:96px;padding:13px 16px 11px}
+  html:fullscreen .tile strong,html[data-focus="on"] .tile strong{font-size:18px}
+  html:fullscreen .desk-head,html[data-focus="on"] .desk-head{padding:18px 0}
+  html:fullscreen .desk-foot,html[data-focus="on"] .desk-foot{padding:16px 0 22px}
+}
 @media(max-width:900px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -76,6 +96,7 @@ p{margin:0}
   .desk-tools{width:100%;justify-content:space-between;gap:10px 14px}
   .desk-meta{font-size:8px;letter-spacing:.1em;white-space:normal;line-height:1.5}
   .desk-fs{padding:11px 12px}
+  .desk-fs kbd{display:none}
   .hero-stage{min-height:100svh;padding:22px var(--pad) 26px}
   .hero-copy{max-width:100%}
   .hero h1{font-size:clamp(32px,9.4vw,54px)}
