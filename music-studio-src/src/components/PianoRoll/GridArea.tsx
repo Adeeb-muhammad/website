@@ -478,8 +478,9 @@ export function GridArea({
         const pitch = ov?.pitch ?? n.pitch;
         const len = ov?.lengthSteps ?? n.lengthSteps;
         const vel = ov?.velocity ?? n.velocity;
+        /* 小数起点（1/32、1/8T）也要在所属的 16 分窗口内亮起 */
         const hit =
-          playStep !== null && playStep >= start && playStep < start + len;
+          playStep !== null && start < playStep + 1 && start + len > playStep;
         return (
           <NoteView
             key={n.id}

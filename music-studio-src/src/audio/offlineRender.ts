@@ -11,6 +11,7 @@ import { createDrumVoice, type DrumVoice } from './drumSynths';
 import { createFx } from './effects';
 import { synthParamsToOptions } from './engine';
 import { SampleVoice } from './samples';
+import { notesStartingInStep } from './timing';
 
 const MASTER_ID = 'track-master';
 /** 渲染时长上限（秒），防止误配置渲染过久 */
@@ -209,19 +210,27 @@ export async function renderProject(
             );
           }
         }
-        for (const n of pat.notes) {
-          if (n.startStep !== localStep) continue;
-          const v = voices.get(n.channelId);
-          const ch = chById.get(n.channelId);
+        /* 与在线引擎同一套小数步规则：1/32 与 1/8T 音符按窗口 + 偏移触发 */
+        for (const { note, time: at, durationSeconds } of notesStartingInStep(
+          pat.notes,
+          localStep,
+          time,
+          secPerStep,
+        )) {
+          const v = voices.get(note.channelId);
+          const ch = chById.get(note.channelId);
           if (!v || !ch || ch.kind !== 'synth') continue;
-          const dur = Math.min(n.lengthSteps * secPerStep, duration - time - 0.01);
-          if (v.sample?.trigger(n.pitch, dur, time, vel01(n.velocity))) continue;
+          const dur = Math.max(
+            0.01,
+            Math.min(durationSeconds, duration - at - 0.01),
+          );
+          if (v.sample?.trigger(note.pitch, dur, at, vel01(note.velocity))) continue;
           if (!v.poly) continue;
           v.poly.triggerAttackRelease(
-            Tone.Frequency(n.pitch + v.semis, 'midi').toFrequency(),
+            Tone.Frequency(note.pitch + v.semis, 'midi').toFrequency(),
             dur,
-            time,
-            vel01(n.velocity),
+            at,
+            vel01(note.velocity),
           );
         }
       };
