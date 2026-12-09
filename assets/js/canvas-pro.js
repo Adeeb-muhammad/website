@@ -1,4 +1,12 @@
 const $ = (s) => document.querySelector(s), W = 1400, H = 900;
+/* Icons come from the SVG sprite at the top of canvas-pro.html. */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const ico = (name) => {
+  const svg = document.createElementNS(SVGNS, 'svg'), use = document.createElementNS(SVGNS, 'use');
+  svg.setAttribute('class', 'cp-ico'); svg.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', '#cp-i-' + name); svg.append(use); return svg;
+};
+const label = (text) => { const s = document.createElement('span'); s.textContent = text; return s; };
 /*PURE*/
 const G0 = { exp: 0, con: 0, hi: 0, sh: 0, temp: 0, tint: 0, sat: 0, hue: 0, fade: 0, split: 0, vig: 0, grain: 0 };
 const G = { ...G0, sc: '#1f6f8b', hc: '#ff9a4d' };
@@ -83,8 +91,8 @@ function listLayers() {
   layers.forEach((l, i) => {
     const row = document.createElement('div'), a = document.createElement('button'), b = document.createElement('button');
     row.className = 'cp-layer' + (i === cur ? ' on' : ''); a.type = b.type = 'button'; a.className = b.className = 'small-tool-button';
-    a.textContent = 'Layer ' + (i + 1); a.onclick = () => { cur = i; listLayers(); };
-    b.textContent = l.vis ? 'HIDE' : 'SHOW'; b.setAttribute('aria-label', (l.vis ? 'Hide' : 'Show') + ' layer ' + (i + 1));
+    a.replaceChildren(ico('layers'), label('Layer ' + (i + 1))); a.onclick = () => { cur = i; listLayers(); };
+    b.replaceChildren(ico(l.vis ? 'eye' : 'eye-off'), label(l.vis ? 'HIDE' : 'SHOW')); b.setAttribute('aria-label', (l.vis ? 'Hide' : 'Show') + ' layer ' + (i + 1));
     b.onclick = () => { l.vis = !l.vis; listLayers(); paint(); };
     row.append(a, b); box.append(row);
   });
@@ -217,11 +225,12 @@ view.addEventListener('pointermove', (e) => {
 function buildSliders() {
   const box = $('#cp-grade');
   SLIDERS.forEach(([k, name, min, max]) => {
-    const lab = document.createElement('label'), out = document.createElement('span'), inp = document.createElement('input');
+    const lab = document.createElement('label'), out = document.createElement('span'), inp = document.createElement('input'), head = document.createElement('span');
     lab.className = 'tool-field'; out.className = 'range-value'; out.id = 'cp-v-' + k; out.textContent = '0';
+    head.className = 'cp-field-label'; head.append(ico(k), label(name), out);
     Object.assign(inp, { type: 'range', min, max, value: 0, id: 'cp-g-' + k });
     inp.addEventListener('input', () => { G[k] = +inp.value; out.textContent = inp.value; later(); });
-    lab.append(name + ' ', out, inp); box.append(lab);
+    lab.append(head, inp); box.append(lab);
   });
   const sel = $('#cp-preset');
   Object.keys(PRESETS).forEach((n) => sel.add(new Option(n, n)));
@@ -248,8 +257,15 @@ document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('clic
   st.tool = b.dataset.tool; document.querySelectorAll('[data-tool]').forEach((x) => x.setAttribute('aria-pressed', x === b));
 }));
 const bind = (id, key, num) => $(id).addEventListener('input', (e) => { st[key] = num ? +e.target.value : e.target.value; if (key === 'paper') paint(); });
-bind('#cp-brush', 'brush'); bind('#cp-size', 'size', 1); bind('#cp-opacity', 'opacity', 1); bind('#cp-smooth', 'smooth', 1);
-bind('#cp-color', 'color'); bind('#cp-paper', 'paper'); bind('#cp-sym', 'sym'); bind('#cp-n', 'n', 1);
+/* Icon choice grids replace the two selects: brush type and symmetry mode. */
+const choose = (attr, apply) => document.querySelectorAll('[' + attr + ']').forEach((b) => b.addEventListener('click', () => {
+  apply(b.getAttribute(attr));
+  document.querySelectorAll('[' + attr + ']').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+}));
+choose('data-brush', (v) => { st.brush = v; });
+choose('data-sym', (v) => { st.sym = v; });
+bind('#cp-size', 'size', 1); bind('#cp-opacity', 'opacity', 1); bind('#cp-smooth', 'smooth', 1);
+bind('#cp-color', 'color'); bind('#cp-paper', 'paper'); bind('#cp-n', 'n', 1);
 $('#cp-fill').onchange = (e) => { st.fill = e.target.checked; };
 $('#cp-sc').oninput = (e) => { G.sc = e.target.value; later(); };
 $('#cp-hc').oninput = (e) => { G.hc = e.target.value; later(); };
@@ -295,7 +311,7 @@ function setCanvasExpanded(expanded) {
   cpExpanded = expanded;
   cpPanel.classList.toggle('is-expanded', expanded);
   document.body.classList.toggle('canvas-expanded', expanded);
-  cpExpand.textContent = expanded ? 'EXIT ↙' : 'EXPAND ↗';
+  $('#cp-expand-label').textContent = expanded ? 'EXIT ↙' : 'EXPAND ↗';
   cpExpand.setAttribute('aria-pressed', String(expanded));
   cpExpand.setAttribute('aria-label', expanded ? 'Exit expanded Advanced Canvas' : 'Expand Advanced Canvas');
 }
