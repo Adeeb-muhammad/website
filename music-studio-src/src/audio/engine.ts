@@ -27,6 +27,7 @@ import { createDrumVoice, type DrumVoice } from './drumSynths';
 import { SampleVoice } from './samples';
 import { createUnlockGate } from './unlock';
 import { NoteGate } from './noteGate';
+import { notesStartingInStep } from './timing';
 
 const MASTER_ID = 'track-master';
 
@@ -355,10 +356,22 @@ export class AudioEngine {
       const sd = pat.steps[ch.id]?.[patternStep];
       if (sd?.on) this.triggerChannel(ch, sd.velocity, time);
     }
-    for (const n of pat.notes) {
-      if (n.startStep === patternStep) {
-        this.triggerSynthNote(n.channelId, n.pitch, n.velocity, time, n.lengthSteps);
-      }
+    /* 音符起点可以是小数（1/32 = 0.5 步，1/8T = 4/3 步）：按窗口取音，
+       再按小数偏移落到精确时间，否则这些音符永远不会触发 */
+    const secPerStep = Tone.Time('16n').toSeconds();
+    for (const { note, time: at, durationSeconds } of notesStartingInStep(
+      pat.notes,
+      patternStep,
+      time,
+      secPerStep,
+    )) {
+      this.triggerSynthNoteAt(
+        note.channelId,
+        note.pitch,
+        note.velocity,
+        at,
+        durationSeconds,
+      );
     }
   }
 
@@ -395,9 +408,25 @@ export class AudioEngine {
     time: number,
     lengthSteps = 1,
   ): void {
+    this.triggerSynthNoteAt(
+      channelId,
+      midi,
+      velocity,
+      time,
+      Tone.Time('16n').toSeconds() * Math.max(0.01, lengthSteps),
+    );
+  }
+
+  /** 以精确时值（秒）触发音符：Piano Roll 的小数步长走这里 */
+  private triggerSynthNoteAt(
+    channelId: string,
+    midi: number,
+    velocity: number,
+    time: number,
+    dur: number,
+  ): void {
     const nodes = this.channels.get(channelId);
     if (!nodes) return;
-    const dur = Tone.Time('16n').toSeconds() * Math.max(1, lengthSteps);
     const vel = Math.min(1, Math.max(0.01, velocity / 127));
 
     // 采样优先（真实音高）；键未加载时后台补载并回退合成，保证不静音

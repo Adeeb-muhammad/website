@@ -21,6 +21,10 @@ import type {
 } from '../types/project';
 
 export const MAX_PROJECT_FILE_BYTES = 5 * 1024 * 1024;
+/** 最短音符时值 = 1/32 步（Piano Roll 的最小吸附档位） */
+export const MIN_NOTE_STEPS = 0.5;
+/** 小数步位置的比较容差 */
+const STEP_EPS = 1e-6;
 export const PROJECT_LIMITS = Object.freeze({
   patterns: 128,
   channels: 64,
@@ -205,8 +209,9 @@ function validateNote(value: unknown, label: string, stepCount: number): Note {
     id: id(n.id, `${label}.id`),
     channelId: id(n.channelId, `${label}.channelId`),
     pitch: integer(n.pitch, `${label}.pitch`, 0, 127),
-    startStep: integer(n.startStep, `${label}.startStep`, 0, Math.max(0, stepCount - 1)),
-    lengthSteps: integer(n.lengthSteps, `${label}.lengthSteps`, 1, stepCount),
+    /* 1/32（0.5 步）与 1/8T（4/3 步）是合法的小数位置，不能要求整数 */
+    startStep: finite(n.startStep, `${label}.startStep`, 0, Math.max(0, stepCount - MIN_NOTE_STEPS)),
+    lengthSteps: finite(n.lengthSteps, `${label}.lengthSteps`, MIN_NOTE_STEPS, stepCount),
     velocity: integer(n.velocity, `${label}.velocity`, 0, 127),
   };
 }
@@ -239,7 +244,7 @@ function validatePattern(
     .map((note, noteIndex) => validateNote(note, `patterns[${index}].notes[${noteIndex}]`, stepCount));
   for (const [noteIndex, note] of notes.entries()) {
     if (!channelIds.has(note.channelId)) fail(`patterns[${index}].notes[${noteIndex}] references an unknown channel.`);
-    if (note.startStep + note.lengthSteps > stepCount) fail(`patterns[${index}].notes[${noteIndex}] extends past the pattern.`);
+    if (note.startStep + note.lengthSteps > stepCount + STEP_EPS) fail(`patterns[${index}].notes[${noteIndex}] extends past the pattern.`);
   }
   return {
     id: id(p.id, `patterns[${index}].id`),
