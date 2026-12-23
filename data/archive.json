@@ -68,6 +68,79 @@
   ],
   "entries": [
     {
+      "id": "blackberry-2023",
+      "title": "BlackBerry",
+      "year": 2023,
+      "type": "film",
+      "category": "general",
+      "languages": [
+        "English"
+      ],
+      "status": "watched",
+      "director": "Matt Johnson",
+      "genres": [
+        "Comedy",
+        "Drama"
+      ],
+      "runtime": 119,
+      "rating": 4,
+      "review": "",
+      "watchedOn": "",
+      "favourite": false,
+      "poster": "https://wsrv.nl/?url=https%3A%2F%2Fimage.tmdb.org%2Ft%2Fp%2Foriginal%2FrHQ6vPmdHVWbpLj8twcE5olhbAl.jpg&w=500&output=webp&q=82&maxage=1y",
+      "image": "",
+      "isSample": false
+    },
+    {
+      "id": "arrival-2016",
+      "title": "Arrival",
+      "year": 2016,
+      "type": "film",
+      "category": "general",
+      "languages": [
+        "English"
+      ],
+      "status": "watched",
+      "director": "Denis Villeneuve",
+      "genres": [
+        "Science fiction",
+        "Drama",
+        "Thriller"
+      ],
+      "runtime": 116,
+      "rating": 4.4,
+      "review": "Really good movie. I really enjoyed it.",
+      "watchedOn": "",
+      "favourite": false,
+      "poster": "https://wsrv.nl/?url=https%3A%2F%2Fwww.paramount.com%2Fsites%2Fg%2Ffiles%2Fdxjhpe356%2Ffiles%2FParamountDotCom%2Fmovies%2F8e633599-d8b0-468e-bea4-560a8d2d1bb2_arrival_dom_2016_dvd_en_800x1200.jpg&w=500&output=webp&q=82&maxage=1y",
+      "image": "",
+      "isSample": false
+    },
+    {
+      "id": "rush-2013",
+      "title": "Rush",
+      "year": 2013,
+      "type": "film",
+      "category": "general",
+      "languages": [
+        "English"
+      ],
+      "status": "watched",
+      "director": "Ron Howard",
+      "genres": [
+        "Action",
+        "Drama"
+      ],
+      "runtime": 123,
+      "rating": 3.8,
+      "review": "",
+      "watchedOn": "",
+      "favourite": false,
+      "poster": "https://wsrv.nl/?url=https%3A%2F%2Fimages.contentstack.io%2Fv3%2Fassets%2Fblt13adb7e2033fcee5%2Fbltef17f4fe33dba647%2F691c84b097758500c32010be%2FRush_Poster_2000x3000_uaa.jpg&w=500&output=webp&q=82&maxage=1y",
+      "image": "",
+      "isSample": false
+    },
+    {
       "id": "dhurandhar-2025",
       "title": "Dhurandhar",
       "year": 2025,
