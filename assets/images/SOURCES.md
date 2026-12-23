@@ -51,3 +51,11 @@ Posters are stored locally; the artwork remains the property of its respective r
 - `dhurandhar-the-revenge-2026-poster.webp` — *Dhurandhar: The Revenge* (2026), first-look promotional poster shared by Ranveer Singh and credited to @officialjiostudios, via [Aaj Tak](https://www.aajtak.in/visualstories/entertainment/ranveer-singh-intense-look-new-poster-out-ahead-of-dhurandhar-the-revenge-teaser-tmovh-273693-03-02-2026).
 
 - `jailer-2-poster.webp` — *Jailer 2* (2026), promotional poster (Rajinikanth as Muthuvel Pandian) sourced from [ACMODASI](https://www.acmodasi.in/amdb/movie/1234139-jailer-2-2026/images); artwork property of its original rightsholders (Sun Pictures).
+
+## Films added December 2026
+
+These entries currently use externally hosted poster images rather than local WebP files; the original artwork remains the property of its respective rightsholders.
+
+- *BlackBerry* (2023) — poster artwork via [The Movie Database](https://www.themoviedb.org/movie/1016084-blackberry/images/posters).
+- *Arrival* (2016) — poster artwork via [Paramount Pictures](https://www.paramount.com/movies/arrival).
+- *Rush* (2013) — official poster via [Universal Pictures At Home](https://www.universalpicturesathome.com/movies/rush).
