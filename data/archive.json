@@ -68,6 +68,30 @@
   ],
   "entries": [
     {
+      "id": "maari-2-2018",
+      "title": "Maari 2",
+      "year": 2018,
+      "type": "film",
+      "category": "general",
+      "languages": [
+        "Tamil"
+      ],
+      "status": "watched",
+      "director": "Balaji Mohan",
+      "genres": [
+        "Action",
+        "Comedy"
+      ],
+      "runtime": 146,
+      "rating": 4.2,
+      "review": "",
+      "watchedOn": "",
+      "favourite": false,
+      "poster": "https://resizing.flixster.com/1r7SF336dEoohkbJ77yf3P_GHok%3D/68x102/v2/https%3A/resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak%3D/v3/t/assets/p16337916_v_v12_ac.jpg",
+      "image": "",
+      "isSample": false
+    },
+    {
       "id": "om-chapter-1-udhiram-2026",
       "title": "OM: Chapter 1 – Udhiram",
       "year": 2026,

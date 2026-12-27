@@ -64,3 +64,5 @@ These entries currently use externally hosted poster images rather than local We
 
 - *Cosmic Samson* (2026) — poster artwork via [Rotten Tomatoes](https://www.rottentomatoes.com/m/cosmic_samson); artwork property of its original rightsholders.
 - *OM: Chapter 1 – Udhiram* (2026) — poster artwork via [Rotten Tomatoes](https://www.rottentomatoes.com/m/om_chapter_1_udhiram_the_blood_wood); artwork property of its original rightsholders.
+
+- *Maari 2* (2018) — poster artwork via [Rotten Tomatoes](https://www.rottentomatoes.com/m/maari_2_2018); artwork property of its original rightsholders.
