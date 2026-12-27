@@ -68,6 +68,32 @@
   ],
   "entries": [
     {
+      "id": "om-chapter-1-udhiram-2026",
+      "title": "OM: Chapter 1 – Udhiram",
+      "year": 2026,
+      "type": "film",
+      "category": "general",
+      "languages": [
+        "Tamil"
+      ],
+      "status": "watched",
+      "director": "Rajkumar Periasamy",
+      "genres": [
+        "Action",
+        "Crime",
+        "Drama",
+        "Thriller"
+      ],
+      "runtime": 176,
+      "rating": 3.8,
+      "review": "",
+      "watchedOn": "",
+      "favourite": false,
+      "poster": "https://resizing.flixster.com/3-MPjyPD5kg2wzwd47iXqxrTHkA%3D/68x102/v2/https%3A/resizing.flixster.com/sTKKxqAny4wra5hUQKBjxBcAhdk%3D/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzM3Yjk0YmQ5LTIyMTktNDkxMS1iZTA0LWNlYmIyNjg4ZGQ5Ni5qcGc%3D",
+      "image": "",
+      "isSample": false
+    },
+    {
       "id": "cosmic-samson-2026",
       "title": "Cosmic Samson",
       "year": 2026,
