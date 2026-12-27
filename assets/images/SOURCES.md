@@ -63,3 +63,4 @@ These entries currently use externally hosted poster images rather than local We
 ## Films added December 2026
 
 - *Cosmic Samson* (2026) — poster artwork via [Rotten Tomatoes](https://www.rottentomatoes.com/m/cosmic_samson); artwork property of its original rightsholders.
+- *OM: Chapter 1 – Udhiram* (2026) — poster artwork via [Rotten Tomatoes](https://www.rottentomatoes.com/m/om_chapter_1_udhiram_the_blood_wood); artwork property of its original rightsholders.
