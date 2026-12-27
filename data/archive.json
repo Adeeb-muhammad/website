@@ -68,6 +68,32 @@
   ],
   "entries": [
     {
+      "id": "cosmic-samson-2026",
+      "title": "Cosmic Samson",
+      "year": 2026,
+      "type": "film",
+      "category": "general",
+      "languages": [
+        "Malayalam"
+      ],
+      "status": "watched",
+      "director": "Abhijith Joseph",
+      "genres": [
+        "Adventure",
+        "Fantasy",
+        "Comedy",
+        "Drama"
+      ],
+      "runtime": 125,
+      "rating": 3.5,
+      "review": "",
+      "watchedOn": "",
+      "favourite": false,
+      "poster": "https://resizing.flixster.com/BLRY3uGPMOYx-PJfvJ8_VcC7zyw%3D/68x102/v2/https%3A/resizing.flixster.com/2SKl2aRTY2m1RUKRpOTeLlLjouA%3D/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzUyZWZhNTEzLTAwZTAtNDE2MS1iNTI3LTdiYmRkNGUzYjFhYi5qcGc%3D",
+      "image": "",
+      "isSample": false
+    },
+    {
       "id": "blackberry-2023",
       "title": "BlackBerry",
       "year": 2023,
