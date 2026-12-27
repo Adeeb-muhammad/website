@@ -59,3 +59,7 @@ These entries currently use externally hosted poster images rather than local We
 - *BlackBerry* (2023) — poster artwork via [The Movie Database](https://www.themoviedb.org/movie/1016084-blackberry/images/posters).
 - *Arrival* (2016) — poster artwork via [Paramount Pictures](https://www.paramount.com/movies/arrival).
 - *Rush* (2013) — official poster via [Universal Pictures At Home](https://www.universalpicturesathome.com/movies/rush).
+
+## Films added December 2026
+
+- *Cosmic Samson* (2026) — poster artwork via [Rotten Tomatoes](https://www.rottentomatoes.com/m/cosmic_samson); artwork property of its original rightsholders.
