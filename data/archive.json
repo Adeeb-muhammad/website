@@ -68,6 +68,31 @@
   ],
   "entries": [
     {
+      "id": "maari-2015",
+      "title": "Maari",
+      "year": 2015,
+      "type": "film",
+      "category": "general",
+      "languages": [
+        "Tamil"
+      ],
+      "status": "watched",
+      "director": "Balaji Mohan",
+      "genres": [
+        "Action",
+        "Comedy",
+        "Drama"
+      ],
+      "runtime": 138,
+      "rating": 4.5,
+      "review": "",
+      "watchedOn": "",
+      "favourite": false,
+      "poster": "https://m.media-amazon.com/images/M/MV5BNDgwNjQxYzgtM2NlYy00NjNkLWIxODgtNDA4ZWFkMGNlYzgxXkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg",
+      "image": "",
+      "isSample": false
+    },
+    {
       "id": "maari-2-2018",
       "title": "Maari 2",
       "year": 2018,
