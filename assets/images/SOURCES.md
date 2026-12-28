@@ -66,3 +66,5 @@ These entries currently use externally hosted poster images rather than local We
 - *OM: Chapter 1 – Udhiram* (2026) — poster artwork via [Rotten Tomatoes](https://www.rottentomatoes.com/m/om_chapter_1_udhiram_the_blood_wood); artwork property of its original rightsholders.
 
 - *Maari 2* (2018) — poster artwork via [Rotten Tomatoes](https://www.rottentomatoes.com/m/maari_2_2018); artwork property of its original rightsholders.
+
+- *Maari* (2015) — theatrical poster via [IMDb](https://www.imdb.com/title/tt4859246/mediaviewer/rm2920587777/); artwork property of its original rightsholders.
